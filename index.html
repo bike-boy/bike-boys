@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cali coast ride</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<style>
+@font-face{font-family:P2P;src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:VT;src:url(fonts/vt323-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');font-weight:600 800;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f0,#0d1720);
+--card:light-dark(#ffffff,#15232f);
+--ink:light-dark(#14212b,#eef2f4);
+--mute:light-dark(#5e6b75,#9badb9);
+--line:light-dark(#e2ddd2,#243645);
+--sea:#0f3b57;--poppy:#ff6a2b;--gold:#f4b73f;--soft:light-dark(#fff1e8,#2a2018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ar{font-family:Archivo,Inter,sans-serif;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin:0 0 18px}
+h3{font-size:19px;font-weight:700;margin:26px 0 10px}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--poppy);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+header.top{position:sticky;top:0;z-index:20;background:var(--sea);color:#fff}
+.bar1{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font:800 22px Archivo,sans-serif;margin-right:auto;white-space:nowrap}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a{color:#dce8ef;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a:hover{background:rgba(255,255,255,.1)}
+nav.tabs a[aria-current]{background:var(--poppy);color:#fff}
+.prog{max-width:1240px;margin:0 auto;padding:0 16px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.prog b{font:800 20px Archivo,sans-serif}
+.prog span{color:#b9ccd8;font-size:15px}
+.track{height:12px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--poppy));border-radius:999px;transition:width .8s ease}
+
+.hero{position:relative;height:clamp(320px,58vh,640px);overflow:hidden;background:#0f3b57}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;transform:scale(1.04)}
+.hero img.on{opacity:1;animation:kb 9s ease-out forwards}
+@keyframes kb{to{transform:scale(1)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,30,0) 45%,rgba(6,20,30,.7))}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;max-width:1240px;margin:0 auto;padding:0 16px 22px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;color:#fff}
+.hero h1{margin:0;font-size:clamp(40px,7vw,84px);font-weight:800}
+.hero .place{font-size:15px;opacity:.9;margin-top:6px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:50%}
+.dots button{width:10px;height:10px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.45)}
+.dots button[aria-current]{background:#fff}
+
+main{max-width:1240px;margin:0 auto;padding:30px 16px 60px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--poppy);border-color:var(--poppy);color:#fff}
+.btn.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.fld{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ro .edit{display:none!important}
+
+/* dates */
+.riders{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:2px 4px 2px 6px;min-height:44px}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip .n{background:none;border:0;padding:6px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.x{background:none;border:0;color:var(--mute);min-width:36px;min-height:36px;border-radius:8px;font-size:14px}
+.x.sure{color:var(--poppy);font-weight:600}
+.calwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calnav b{font:700 22px Archivo,sans-serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .wd{font-size:13px;color:var(--mute);text-align:center}
+.cal button{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:5px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-size:14px;font-weight:500}
+.cal button.all{background:var(--gold);border-color:var(--gold);color:#1d2633}
+.cal button.me{box-shadow:inset 0 0 0 2px var(--poppy)}
+.cal button:disabled{opacity:.35;cursor:default}
+.cal button.lo{background:light-dark(#e2f3e7,#143020)}
+.cal button.hi{background:light-dark(#fcebe6,#36201a)}
+.cal button.pk{background:light-dark(#f8d2c8,#4d2318)}
+.cal button.all{background:var(--gold);border-color:var(--gold);color:#1d2633}
+.cal .fl{font-size:11px;line-height:1;opacity:.55;align-self:flex-end;margin-top:-14px}
+.badge{display:inline-block;font:600 13px Inter,sans-serif;padding:3px 9px;border-radius:999px;margin-left:8px;vertical-align:3px}
+.badge.lo{background:light-dark(#d3eedb,#1c4029);color:light-dark(#17552c,#9be0b0)}
+.badge.hi{background:light-dark(#fbe0d8,#4a2a20);color:light-dark(#8a3416,#f3b39d)}
+.badge.pk{background:light-dark(#f6c7b9,#5e281a);color:light-dark(#7a2510,#f7b9a6)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px;align-items:center}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.mlist{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 24px;padding:0;list-style:none}
+.mlist button{border:1px solid var(--line);border-radius:999px;background:light-dark(#e2f3e7,#143020);padding:7px 12px;min-height:36px;font-weight:600}
+.cal .ds{display:flex;flex-wrap:wrap;gap:2px}
+.cal .ds i{width:7px;height:7px;border-radius:50%;display:block}
+.win{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.win li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:flex;justify-content:space-between;gap:8px}
+.win b{font:700 18px Archivo,sans-serif}
+
+/* budget */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:9px 14px;min-height:42px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.seglbl{font-size:14px;color:var(--mute);margin-right:8px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:22px 0 8px}
+.tot b{display:block;font:800 clamp(40px,5.5vw,60px)/1 Archivo,sans-serif;margin-top:6px}
+.tot span{color:var(--mute);font-size:14px}
+.brk{font-size:14px;color:var(--mute);margin-top:10px}
+.cmp{display:grid;gap:10px;margin:18px 0 8px}
+.cmp div{display:grid;grid-template-columns:10em minmax(0,1fr) 6em;gap:12px;align-items:center;font-size:15px}
+.cmp i{display:block;height:14px;border-radius:999px;background:var(--sea)}
+.cmp i.p{background:var(--poppy)}.cmp i.g{background:var(--gold)}
+.cmp em{font-style:normal;text-align:right;font-weight:600}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 28px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--poppy);background:var(--soft)}
+.opt input{width:20px;height:20px;accent-color:var(--poppy)}
+.opt small{display:block;color:var(--mute);font-size:14px}
+.opt .pr{font:700 20px Archivo,sans-serif;text-align:right;white-space:nowrap}
+.opt .pr small{font:400 13px Inter,sans-serif}
+.src{font-size:13px;color:var(--mute);margin-top:8px}
+.pkg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px dashed var(--mute);border-radius:12px;padding:14px}
+
+/* quests */
+.qf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:8px;margin-bottom:16px}
+.ql{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ql li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ql li.done .t{text-decoration:line-through;opacity:.6}
+.ql .t{font-weight:600}
+.ql small{display:block;color:var(--mute)}
+.ql input[type=checkbox]{width:22px;height:22px;accent-color:var(--poppy)}
+.ig h4{font:700 14px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+.il{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.il{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.il li{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.il img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.il .b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px}
+.il a{font-weight:600}.il small{display:block;color:var(--mute);font-size:14px}
+.il li{cursor:pointer}
+dialog.qd{border:0;border-radius:16px;padding:0;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.qd::backdrop{background:rgba(8,18,26,.55)}
+.qd img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.qg{position:relative}.qg .gp,.qg .gn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:24px;line-height:1;cursor:pointer}.qg .gp{left:8px}.qg .gn{right:8px}.qg .gd{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}.qg .gd i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}.qg .gd i.on{background:#fff}
+.qd .qdb{padding:16px 18px 18px}
+.qd h3{margin:0 0 2px}
+.qd small{color:var(--mute);font-size:14px}
+.qd p{margin:10px 0 12px;line-height:1.5}
+.qd .qx{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:36px;height:36px}
+.mm{position:relative;border-radius:10px;border:1px solid var(--line);background:#aad3df;margin-bottom:12px;overflow:hidden}
+.mm svg{display:block;width:100%;height:auto;max-height:42vh}
+.mm span{position:absolute;left:8px;bottom:8px;font:600 12px Inter,sans-serif;background:rgba(255,255,255,.9);color:#14212b;padding:3px 8px;border-radius:999px}
+.ihead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:36px}
+.ihead h3{margin:0}
+.ql .t button{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ql .ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+
+/* routes */
+.rb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 18px}
+.stats div{font-size:14px;color:var(--mute)}
+.stats b{display:block;font:800 28px Archivo,sans-serif;color:var(--ink)}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#aad3df}
+.mapbox img{display:block;width:100%;height:auto}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox .pin{cursor:pointer}
+.mapcred{font-size:12px;color:var(--mute);margin-top:6px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.stops button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;display:block}
+.stops button[aria-current]{border-color:var(--poppy);box-shadow:0 0 0 2px var(--poppy)}
+.stops img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.stops .tx{padding:10px 12px 12px}
+.stops b{font:700 17px Archivo,sans-serif;display:block}
+.stops small{color:var(--mute);font-size:14px;display:block;margin-top:2px}
+.stops small.busy{color:var(--poppy)}
+.stops .k{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sea);color:#fff;font:700 13px Inter,sans-serif;margin-right:6px;vertical-align:2px}
+.det{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.det li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--mute)}
+footer a{color:var(--mute)}
+
+@media(max-width:900px){.calwrap,.rgrid{grid-template-columns:minmax(0,1fr)}.qf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:560px){.cmp div{grid-template-columns:7em minmax(0,1fr) 5em}.qf{grid-template-columns:minmax(0,1fr)}.prog{grid-template-columns:auto minmax(0,1fr)}.prog span:last-child{display:none}.brand{font-size:19px}nav.tabs a{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.hero img,.track i{transition:none}.hero img.on{animation:none;transform:none}}
+/* terminal */
+:root,:root[data-theme]{color-scheme:dark;--bg:#002b36;--card:#073642;--ink:#eee8d5;--mute:#93a1a1;--line:#586e75;--sea:#073642;--poppy:#cb4b16;--gold:#b58900;--soft:#0b3a40;--px:4px 4px 0 #000}
+body{font:21px/1.3 VT,Plex,monospace;background:var(--bg)}
+h1,h2,h3,.ar,.brand,nav.tabs a,.btn,.seg button,.ig h4,.badge,.calnav b,.stops b,.mm span,.stops .k,.mlist button{font-family:P2P,monospace;letter-spacing:0;font-weight:400}
+h2{font-size:clamp(16px,2.4vw,22px);line-height:1.4;color:var(--gold)}h2::before{content:"> "}
+h3{font-size:13px;line-height:1.5;color:var(--gold)}
+.hero h1{font-size:clamp(22px,4.5vw,48px);line-height:1.2;text-shadow:4px 4px 0 #000}
+button,input,select{font-family:VT,Plex,monospace;font-size:20px}
+.num,.prog b,.tot b,.opt .pr,.stats b,.win b,.cmp em,.cal .num,.det .num{font-family:Plex,monospace;font-weight:600}
+.tot b{font-size:clamp(32px,4.5vw,48px)}.prog b{font-size:18px}.opt .pr{font-size:18px}.stats b{font-size:22px}.win b{font-size:17px}
+.card,.btn,.fld,.chip,.cal button,.win li,.seg,.opt,.pkg,.ql li,.il li,.stops button,.mapbox,.mm,.mlist button,.badge,dialog.qd,.track,.track i,.cmp i,.leg i,.key i,.x,.qd .qx,.qg .gp,.qg .gn{border-radius:0!important}
+.card,.btn,.fld,.chip,.win li,.seg,.opt,.ql li,.il li,.stops button,.mapbox,.mlist button{border:2px solid var(--line);box-shadow:var(--px)}
+.cal button{border:2px solid var(--line)}
+.btn,.mlist button,.seg button{font-size:11px;line-height:1.4;text-transform:uppercase}
+.btn:active,.mlist button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.btn.pri,.btn.on{color:#002b36}.btn.on{background:var(--gold);border-color:var(--gold)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#002b36}
+header.top{background:#00212b;border-bottom:2px solid var(--line)}
+.brand{font-size:16px;color:var(--gold)}.brand::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+nav.tabs a{font-size:11px;color:var(--mute);border:2px solid transparent;border-radius:0}
+nav.tabs a:hover{background:none;border-color:var(--line)}
+nav.tabs a[aria-current]{background:var(--gold);color:#002b36}
+.prog span{color:var(--mute)}
+.track{height:16px;background:#073642;border:2px solid var(--line)}
+.track i{background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 13px);transition:width .8s steps(20)}
+.hero .place{font-size:20px}
+.dots button,.cal .ds i,.dot,.qg .gd i,.stops .k{border-radius:0}
+.cal button.lo{background:#1d4031}.cal button.hi{background:#3b3a21}.cal button.pk{background:#4a2a24}
+.cal button.all{background:var(--gold);border-color:var(--gold);color:#002b36}
+.cal button.me{box-shadow:inset 0 0 0 2px var(--poppy)}
+.badge{font-size:9px;padding:5px 8px;border:2px solid currentColor}
+.badge.lo{background:#1d4031;color:#859900}.badge.hi{background:#3b3a21;color:#b58900}.badge.pk{background:#4a2a24;color:#dc322f}
+.mlist button{background:#1d4031;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:9px 12px}
+.mlist small{font-size:13px;text-transform:none;color:var(--ink)}
+.opt:has(input:checked){border-color:var(--poppy);background:var(--soft)}
+.opt input,.ql input[type=checkbox]{accent-color:var(--gold)}
+.ig h4{font-size:11px;color:var(--mute)}
+.stops b{font-size:12px;line-height:1.5}
+.stops .k{background:var(--gold);color:#002b36;font-size:10px}
+.stops button[aria-current]{border-color:var(--poppy);box-shadow:var(--px),0 0 0 2px var(--poppy)}
+.cmp i{background:var(--line)}
+dialog.qd{border:2px solid var(--gold);box-shadow:8px 8px 0 #000}
+dialog.qd::backdrop{background:rgba(0,0,0,.7)}
+.qd .qx,.qg .gp,.qg .gn{background:#000;border:2px solid var(--gold);color:var(--gold)}
+.mm span{font-size:9px;background:#000;color:var(--gold);border-radius:0;padding:5px 7px}
+.qd small,.opt small,.il small,.ql small,.stops small{font-size:18px}
+.leg,.key,.src,.brk,.mapcred{font-size:17px}
+.ql .t button{text-decoration-color:var(--line)}
+footer{font-size:15px}
+.cal .wd,.seglbl,.cal button{font-size:17px}
+@media(max-width:560px){.calnav b{font-size:15px}.seg{flex-wrap:wrap}.seg button{padding:9px 10px;font-size:10px}.brand{font-size:13px}}
+.stops .tx{display:block}.stats div,.tot span{font-size:17px}.det{font-size:19px}
+.opt .pr small{font:400 16px VT,monospace}
+:focus-visible{outline:2px dashed var(--gold);outline-offset:3px}
+.qg .gc{position:absolute;left:8px;bottom:6px;font-size:14px;color:#eee8d5;background:rgba(0,43,54,.7);padding:1px 6px;text-decoration:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(0,43,54,.7),rgba(0,43,54,.85)),url(img/h/bixbycoast.webp) center/cover no-repeat}
+body{background:#002b36}
+:root,:root[data-theme]{--card:rgba(7,54,66,.78)}
+.card,.opt,.win li,.ql li,.il li,.stops button,.seg,.chip,.mapbox,.pkg{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+header.top{background:rgba(0,33,43,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog.qd{background:#073642}
+.hero .place a{font-size:14px;color:#eee8d5;opacity:.7;margin-left:8px}
+.hero::after{background:linear-gradient(180deg,rgba(0,43,54,0) 55%,rgba(0,43,54,.75))}
+body.locked>*:not(#login){display:none!important}
+#login{display:none}
+body.locked #login{display:grid;place-items:center;min-height:100vh;position:relative;z-index:5}
+#login form{display:grid;gap:12px;width:min(340px,calc(100vw - 40px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:var(--px)}
+#login .brand{margin-bottom:6px}
+#lerr{color:var(--poppy);min-height:1.5em;margin:0}
+</style>
+</head>
+<body class="locked">
+<div id="login"><form id="lform"><div class="brand">Cali coast ride</div><input class="fld" id="luser" placeholder="Username" autocomplete="username" autocapitalize="none" required><input class="fld" id="lpass" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn pri">Log in</button><p id="lerr"></p></form></div>
+<header class="top">
+  <div class="bar1">
+    <div class="brand">Cali coast ride</div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#dates">Dates</a>
+      <a href="#budget">Budget</a>
+      <a href="#quests">Side quests</a>
+      <a href="#routes">Routes</a>
+    </nav>
+  </div>
+  <div class="prog">
+    <b id="raised" class="num">$0</b>
+    <div class="track"><i id="fill"></i></div>
+    <span class="num" id="goal">of $10,000</span>
+  </div>
+</header>
+
+<div class="hero" id="hero">
+  <div class="cap">
+    <div><h1>Cali coast ride</h1><div class="place" id="place"></div></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+
+<main>
+<section id="v-dates">
+  <div class="riders" id="riders"></div>
+  <form class="row edit" id="rform" style="margin-bottom:20px">
+    <input class="fld" id="rname" placeholder="Rider name" autocomplete="off" required>
+    <button class="btn">Add rider</button>
+  </form>
+  <div class="calwrap">
+    <div class="card">
+      <div class="calnav">
+        <button class="btn" id="prev" aria-label="Previous month">‹</button>
+        <span><b id="mlabel"></b><span id="mtier"></span></span>
+        <button class="btn" id="next" aria-label="Next month">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="leg"><span><i style="background:#1d4031"></i>Lower prices</span><span><i style="background:#3b3a21"></i>Higher prices</span><span><i style="background:#4a2a24"></i>Peak</span><span>✈ Cheapest day to fly</span>
+        <span style="margin-left:auto"><span class="seglbl">Fly from</span><span class="seg" id="shome2"><button data-v="chi">Chicago</button><button data-v="bhm">Birmingham</button><button data-v="atl">Atlanta</button></span></span></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Lowest-price months</h3>
+      <ul class="mlist" id="mlist"></ul>
+      <h3>Everyone free, 8+ days</h3>
+      <ul class="win" id="windows"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-budget" hidden>
+  <h2>Budget</h2>
+  <div class="row">
+    <span><span class="seglbl">Days</span><span class="seg" id="sdays"><button data-v="8">8</button><button data-v="10">10</button><button data-v="12">12</button></span></span>
+    <span><span class="seglbl">Drop-off</span><span class="seg" id="send"><button data-v="la">Los Angeles</button><button data-v="sd">San Diego</button></span></span>
+    <span><span class="seglbl">Fly from</span><span class="seg" id="shome"><button data-v="chi">Chicago</button><button data-v="bhm">Birmingham</button><button data-v="atl">Atlanta</button></span></span>
+  </div>
+  <div class="tot">
+    <div class="card"><span>Per rider</span><b id="tpp" class="num">$0</b><div class="brk num" id="tbrk"></div></div>
+    <div class="card"><span>Group of 3</span><b id="tgrp" class="num">$0</b><div class="brk num" id="tgap"></div></div>
+  </div>
+  <div class="cmp num" id="cmp"></div>
+  <div class="bgrid">
+    <div>
+      <h3>Bikes · one-way</h3>
+      <div class="opts" id="obike"></div>
+      <div class="src">est. one-way = <a href="https://ridefree.com/san_francisco_to_la_tour" target="_blank" rel="noopener">Ride Free</a>'s posted $275/bike · <span id="checked">checked Dec 19, 2026</span></div>
+    </div>
+    <div>
+      <h3>Beds · group of 3 per night</h3>
+      <div class="opts" id="obed"></div>
+      <h3>Flights · per rider</h3>
+      <div class="opts" id="ofly"></div>
+      <div class="src">Kayak one-way averages</div>
+      <h3>Package</h3>
+      <div class="pkg">
+        <div><b><a href="https://www.eaglerider.com/self-drive-motorcycle-tours/pacific-coast-motorcycle-tour-10-day" target="_blank" rel="noopener">EagleRider Pacific Coast, 10 days</a></b><small style="display:block;color:var(--mute);font-size:14px">Seattle → Los Angeles · 1,572 mi · bike + hotels · from £1,503/rider</small></div>
+        <div class="ar num" style="font-size:22px;font-weight:700;text-align:right">~$3,000<small style="display:block;font:400 17px VT;color:var(--mute)">per rider</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-quests" hidden>
+  <h2>Side quests</h2>
+  <form class="qf edit" id="qform">
+    <input class="fld" id="qtitle" placeholder="Quest" autocomplete="off" required>
+    <input class="fld" id="qwhere" placeholder="Where" autocomplete="off">
+    <input class="fld" id="qlink" placeholder="Link" autocomplete="off">
+    <button class="btn pri">Add</button>
+  </form>
+  <ul class="ql" id="qlist"></ul>
+  <div class="ihead"><h3>Ideas from rider forums</h3><button class="btn edit" id="more" hidden>Find more ideas</button></div>
+  <div id="ideas"></div>
+</section>
+
+<section id="v-routes" hidden>
+  <h2>Routes</h2>
+  <div class="rb" id="rbtn"></div>
+  <div class="stats" id="rstats"></div>
+  <div class="rgrid">
+    <div>
+      <div class="mapbox"><img src="img/map.webp" alt="Map of California" width="1365" height="1600"><svg id="msvg" viewBox="0 0 1365 1600" preserveAspectRatio="none"></svg></div>
+      <div class="key">
+        <span><i style="background:#ff6a2b"></i>route</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#c2185b 0 6px,#fff 6px 10px)"></i>freeway / city</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#0f3b57 0 6px,transparent 6px 10px)"></i>detour</span>
+      </div>
+      <div class="mapcred">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+      <h3>Detours <label style="font:400 19px VT;margin-left:8px"><input type="checkbox" id="dtog" checked> show</label></h3>
+      <ul class="det" id="dlist"></ul>
+    </div>
+    <ol class="stops" id="stops"></ol>
+  </div>
+</section>
+</main>
+<dialog class="qd" id="qd"><button class="x qx" data-close aria-label="Close">✕</button><div class="qg" id="qg"><img id="qdimg" alt=""><button class="gp" id="gprev" aria-label="Previous">‹</button><button class="gn" id="gnext" aria-label="Next">›</button><div class="gd" id="gdots"></div><a class="gc" id="gcr" target="_blank" rel="noopener"></a></div><div class="qdb"><h3 id="qdt"></h3><small id="qdw"></small><p id="qds"></p><div class="mm" id="qdmap"><svg id="qdsvg" preserveAspectRatio="xMidYMid meet"></svg><span id="qdrt"></span></div><div class="row"><a id="qdsrc" target="_blank" rel="noopener">Source</a><button class="btn pri edit" id="qdadd" style="margin-left:auto">Add</button></div></div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const COLS=['#ff6a2b','#1f7fc4','#2e9e5b','#9b51e0','#e0a800','#e04f8a','#14a3a3','#8a5a2b'];
+const S={riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
+const PH={"bridge": ["Golden Gate Bridge", "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_(San_Francisco).jpg"], "pigeon": ["Pigeon Point Lighthouse", "https://commons.wikimedia.org/wiki/File:Pigeon_Point_Lighthouse_(2016).jpg"], "santacruz": ["Santa Cruz", "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Main_Beach_and_Bordwalk.jpg"], "monterey": ["Lone Cypress, 17-Mile Drive", "https://commons.wikimedia.org/wiki/File:Lone_Cypress_17-Mile_Drive_2013.jpg"], "bixby": ["Bixby Bridge, Big Sur", "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge,_California,_USA_-_May_2013.jpg"], "seals": ["Elephant seals, Piedras Blancas", "https://commons.wikimedia.org/wiki/File:Piedras_Blancas_Elephant_Seal_rookery,_Jan._2013.jpg"], "hearst": ["Hearst Castle", "https://commons.wikimedia.org/wiki/File:Hearst_Castle.jpg"], "pismo": ["Oceano Dunes", "https://commons.wikimedia.org/wiki/File:Sand_dunes_-_Oceano_CA.jpg"], "solvang": ["Solvang", "https://commons.wikimedia.org/wiki/File:Solvang_California_Windmill.jpg"], "sb": ["Stearns Wharf, Santa Barbara", "https://commons.wikimedia.org/wiki/File:Stearns_Wharf_-_Santa_Barbara,_California.jpg"], "ojai": ["Topa Topa, Ojai", "https://commons.wikimedia.org/wiki/File:The_Pink_Moment_on_Topa_Topa_from_Upper_Ojai.jpg"], "malibu": ["Point Dume, Malibu", "https://commons.wikimedia.org/wiki/File:Point_Dume,_Malibu_(Unsplash).jpg"], "smpier": ["Santa Monica Pier", "https://commons.wikimedia.org/wiki/File:Santa_Monica_Pier_from_Santa_Monica_State_Beach_02.jpg"], "ptreyes": ["Point Reyes Lighthouse", "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_in_December_2019.jpg"], "jenner": ["Jenner", "https://commons.wikimedia.org/wiki/File:Jenner_California_4000.jpg"], "mendo": ["Mendocino", "https://commons.wikimedia.org/wiki/File:Headlands_-_Mendocino,_California_-_DSC01732.JPG"], "hendy": ["Anderson Valley redwoods", "https://commons.wikimedia.org/wiki/File:Redwoods_in_CA.jpg"], "bigbasin": ["Big Basin redwoods", "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_4.jpg"], "dana": ["Dana Point", "https://commons.wikimedia.org/wiki/File:Dana_Point_Harbor_From_Harbor_Point_Conservation_Park.jpg"], "palomar": ["Palomar Mountain", "https://commons.wikimedia.org/wiki/File:Palomar_Mountain,_California1.jpg"], "julian": ["Julian", "https://commons.wikimedia.org/wiki/File:Julian_Californien.JPG"], "sd": ["San Diego", "https://commons.wikimedia.org/wiki/File:Skyline_of_San_Diego.jpg"], "pinnacles": ["Pinnacles", "https://commons.wikimedia.org/wiki/File:Pinnacles_National_Park.jpg"], "bigsur": ["Kirk Creek, Big Sur", "https://commons.wikimedia.org/wiki/File:Big_Sur,_United_States_(Unsplash_9u9UuG3I5II).jpg"], "paso": ["Paso Robles", "https://commons.wikimedia.org/wiki/File:Justin_Vineyards_in_Paso_Robles_AVA.jpg"], "carrizo": ["Carrizo Plain", "https://commons.wikimedia.org/wiki/File:Superbloom_at_Carrizo_2017.jpg"], "mulholland": ["Mulholland Highway", "https://commons.wikimedia.org/wiki/File:Mulholland_Highway.jpg"], "tomales": ["Tomales Bay", "https://commons.wikimedia.org/wiki/File:Tomales_Bay,_January_2013.jpg"]};
+
+/* ---------- hero ---------- */
+const HERO=[["h/bixby", "Bixby Bridge, Highway 1", "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge_May_2011_panorama.jpg"], ["h/curvy", "Highway 1, Big Sur", "https://commons.wikimedia.org/wiki/File:Curvy_bridge_on_Highway_1.jpg"], ["h/pch", "Pacific Coast Highway, Solromar", "https://commons.wikimedia.org/wiki/File:Pacific_Coast_Highway_in_Solromar.jpg"], ["h/angeles", "Angeles Crest Highway", "https://commons.wikimedia.org/wiki/File:Angeles_Crest_Highway_2019.jpg"], ["h/bixbycoast", "Big Sur coast at Bixby Creek", "https://commons.wikimedia.org/wiki/File:Pacific_Coast_at_Bixby_Creek_Bridge_2013.jpg"], ["h/pescadero", "Highway 1 near Pescadero", "https://commons.wikimedia.org/wiki/File:On_Highway_1,_near_Pescadero,_California_(49862399662).jpg"], ["h/northcoast", "Route 1, north coast", "https://commons.wikimedia.org/wiki/File:Scenic_views_along_Route_1_near_the_Pacific_Ocean_in_Northern_California_LCCN2013632220.tif"]];
+const hero=$('hero');let hi=0,ht=null;
+hero.insertAdjacentHTML('afterbegin',HERO.map(([k,n],i)=>`<img src="img/${k}.webp" alt="${esc(n)}" ${i?'loading="lazy"':''}>`).join(''));
+const himgs=hero.querySelectorAll('img');
+$('dots').innerHTML=HERO.map(([k,n],i)=>`<button data-i="${i}" aria-label="${esc(n)}"></button>`).join('');
+function show(i){hi=(i+HERO.length)%HERO.length;himgs.forEach((im,j)=>im.classList.toggle('on',j===hi));
+  $('dots').querySelectorAll('button').forEach((b,j)=>b.toggleAttribute('aria-current',j===hi));
+  const [,n,u]=HERO[hi];$('place').innerHTML=`${esc(n)} <a href="${u}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+  const nx=himgs[(hi+1)%HERO.length];if(nx.loading==='lazy')nx.loading='eager'}
+function auto(){clearInterval(ht);if(!reduce)ht=setInterval(()=>show(hi+1),6000)}
+$('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b){show(+b.dataset.i);auto()}};
+show(0);auto();
+
+/* ---------- tabs ---------- */
+const VIEWS=['dates','budget','quests','routes'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'dates';
+  VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',()=>{route();const y=document.querySelector('main').offsetTop-document.querySelector('header.top').offsetHeight;if(scrollY>y)scrollTo(0,y)});
+
+/* ---------- progress ---------- */
+function renderGoal(){const g=S.goal||10000,r=S.raised||0;
+  $('raised').textContent=money(r);$('goal').textContent='of '+money(g);$('fill').style.width=Math.min(100,r/g*100)+'%';renderBudget()}
+
+/* two-tap delete */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}
+  const path=b.dataset.del,[col,id]=path.split('/');S[col]=S[col].filter(x=>x.id!==id);
+  if(col==='quests')renderQuests();if(col==='riders'){renderRiders();renderCal()}
+  del(path)});
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const now=new Date(),todayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let cv=ls.get('cv',{y:now.getFullYear(),m:now.getMonth()});
+let me=ls.get('me',null);
+const pending={};
+const col=r=>COLS[(+r.c||0)%COLS.length];
+function renderRiders(){
+  $('riders').innerHTML=S.riders.map(r=>`<span class="chip${r.id===me?' on':''}"><button class="n" data-me="${esc(r.id)}"><i class="dot" style="background:${col(r)}"></i>${esc(r.name)}</button><button class="x edit" data-del="riders/${esc(r.id)}" aria-label="Remove">✕</button></span>`).join('')}
+$('riders').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;me=b.dataset.me;ls.set('me',me);renderRiders();renderCal()});
+$('rform').addEventListener('submit',e=>{e.preventDefault();const name=$('rname').value.trim();if(!name)return;
+  const used=S.riders.map(r=>+r.c);let c=0;while(used.includes(c)&&c<COLS.length-1)c++;
+  const id=uid();S.riders.push({id,name,c,days:[]});me=id;ls.set('me',me);renderRiders();renderCal();put('riders/'+id,{name,c,days:[]});$('rform').reset()});
+const PSC={bike:{4:1,5:1,7:-1},chi:{2:-1,6:2,7:1,9:-1,10:-1},atl:{1:-1,2:-1,5:1,6:1},bhm:{1:-1,3:1,6:1,7:1,10:-1}};
+const BMO={1:98,2:124,3:124,4:90,5:90,6:158,7:97,8:158,9:158,10:97,11:124,12:124};
+const FLYDAY={chi:3,bhm:3,atl:5};
+const TIERN={lo:'Lower prices',hi:'Higher prices',pk:'Peak prices'};
+function tier(mo){const h=B.home||'chi',s=(PSC.bike[mo]||0)+(PSC[h][mo]||0);return mo===6?'pk':s<=-1?'lo':s>=1?'hi':''}
+function renderCal(){
+  const {y,m}=cv;$('mlabel').textContent=MON[m]+' '+y;const t=tier(m+1);$('mtier').innerHTML=t?`<span class="badge ${t}">${TIERN[t]}</span>`:'';
+  const fd=FLYDAY[B.home||'chi'];
+  const ml=[];for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()+i,1);if(tier(d.getMonth()+1)==='lo')ml.push(d)}
+  $('mlist').innerHTML=ml.map(d=>`<li><button data-y="${d.getFullYear()}" data-m="${d.getMonth()}">${MON[d.getMonth()].slice(0,3)} ${d.getFullYear()}<small class="num">bike ${money(BMO[d.getMonth()+1])}/day</small></button></li>`).join('');
+  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  let h=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<span class="wd">${d}</span>`).join('');
+  for(let i=0;i<first;i++)h+='<span></span>';
+  for(let d=1;d<=n;d++){const k=`${y}-${pad(m+1)}-${pad(d)}`;const free=S.riders.filter(r=>(r.days||[]).includes(k));
+    const all=S.riders.length&&free.length===S.riders.length,mine=free.some(r=>r.id===me);
+    const wd=new Date(y,m,d).getDay();
+    h+=`<button data-k="${k}" class="${all?'all':t}${mine?' me':''}"${k<todayKey?' disabled':''} aria-pressed="${mine}"><span class="num">${d}</span>${wd===fd?'<span class="fl" aria-hidden="true">✈</span>':''}<span class="ds">${free.map(r=>`<i style="background:${col(r)}"></i>`).join('')}</span></button>`}
+  $('cal').innerHTML=h;renderWindows()}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||S.ro)return;const r=S.riders.find(x=>x.id===me);if(!r){$('rname').focus();return}
+  const k=b.dataset.k,days=new Set(r.days||[]);days.has(k)?days.delete(k):days.add(k);r.days=[...days].sort();renderCal();
+  clearTimeout(pending[r.id]);pending[r.id]=setTimeout(()=>{delete pending[r.id];put('riders/'+r.id,{name:r.name,c:r.c,days:r.days})},700)});
+$('mlist').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;cv={y:+b.dataset.y,m:+b.dataset.m};ls.set('cv',cv);renderCal()};
+$('prev').onclick=()=>{cv=cv.m?{y:cv.y,m:cv.m-1}:{y:cv.y-1,m:11};ls.set('cv',cv);renderCal()};
+$('next').onclick=()=>{cv=cv.m<11?{y:cv.y,m:cv.m+1}:{y:cv.y+1,m:0};ls.set('cv',cv);renderCal()};
+function renderWindows(){
+  const rs=S.riders;let out=[];
+  if(rs.length){const sets=rs.map(r=>new Set(r.days||[]));const keys=[...sets[0]].filter(k=>k>=todayKey&&sets.every(s=>s.has(k))).sort();
+    let run=[];const flush=()=>{if(run.length>=8)out.push([run[0],run[run.length-1],run.length]);run=[]};
+    for(const k of keys){if(run.length){const p=new Date(run[run.length-1]+'T12:00');p.setDate(p.getDate()+1);const nk=`${p.getFullYear()}-${pad(p.getMonth()+1)}-${pad(p.getDate())}`;if(nk!==k)flush()}run.push(k)}flush()}
+  const fmt=k=>{const d=new Date(k+'T12:00');return MON[d.getMonth()].slice(0,3)+' '+d.getDate()};
+  $('windows').innerHTML=out.length?out.slice(0,6).map(([a,b,n])=>`<li><b>${fmt(a)} – ${fmt(b)}</b><span class="num">${n} days</span></li>`).join(''):'<li><span>—</span></li>'}
+
+/* ---------- budget ---------- */
+let BIKES=[
+ {id:'cd',n:'CoolDrive Rider · SF',d:'Road Glide, R1250 GS, Scout and more · Apr–May low',day:90,ow:275,est:1,u:'https://www.cooldrive-rider.com/en/motorcycle-rental/united-states/san-francisco'},
+ {id:'erw',n:'EagleRider Winter Getaway',d:'Harley touring · pickup by Apr 29, 2027',day:124,ow:275,est:1,u:'https://www.eaglerider.com/motorrad-mieten/motorrad-angebote/losangeles'},
+ {id:'tr',n:'Twisted Road · peer-to-peer',d:'owner bikes, fees + protection in · one-way $350–650',day:158,ow:500,u:'https://www.twistedroad.com/blog/posts/one-way-motorcycle-rentals-how-they-work-and-cost'},
+ {id:'cdm',n:'CoolDrive Rider · SF typical',d:'median Apr–May',day:185,ow:275,est:1,u:'https://www.cooldrive-rider.com/en/motorcycle-rental/united-states/san-francisco'},
+ {id:'er',n:'EagleRider San Francisco',d:'Street / Road Glide · $196–245/day',day:220,ow:275,est:1,u:'https://www.eaglerider.com/harley-rentals/san-francisco-california-united-states'}];
+let BEDS=[
+ {id:'camp',n:'State park camping',d:'Kirk Creek $45 · Pfeiffer Big Sur $50 · El Capitan $45',night:47,u:'https://outdoorithm.com/blog/best-california-coast-campgrounds'},
+ {id:'mix',n:'Half camping, half motels',d:'',night:66},
+ {id:'motel',n:'Budget motels',d:'San Simeon $61 · Morro Bay $78 · Cambria $86',night:85,u:'https://expedia.com/Central-Coast-California-Motels.d6055477-aaMotels.Travel-Guide-Accommodation'},
+ {id:'hostel',n:'HI hostels',d:'Point Montara · Pigeon Point · from $40/person',night:120,u:'https://www.hiusa.org/norcal-hostels'}];
+let FLY={
+ chi_out:{n:'Chicago → San Francisco',d:'Frontier from $132 · O\'Hare or Midway',p:155,u:'https://www.kayak.com/flight-routes/Chicago-CHI/San-Francisco-SFO'},
+ chi_la:{n:'Los Angeles → Chicago',d:'from $103',p:108,u:'https://www.kayak.com/flight-routes/Los-Angeles-LAX/Chicago-CHI'},
+ chi_sd:{n:'San Diego → Chicago',d:'from $121',p:124,u:'https://www.kayak.com/flight-routes/San-Diego-SAN/Chicago-CHI'},
+ bhm_out:{n:'Birmingham → San Francisco',d:'from $126',p:210,u:'https://www.kayak.com/flight-routes/Birmingham-BHM/San-Francisco-SFO'},
+ bhm_la:{n:'Los Angeles → Birmingham',d:'from $141',p:212,u:'https://www.kayak.com/flight-routes/Los-Angeles-LAX/Birmingham-BHM'},
+ bhm_sd:{n:'San Diego → Birmingham',d:'from $155',p:219,u:'https://www.kayak.com/flight-routes/San-Diego-SAN/Birmingham-BHM'},
+ atl_out:{n:'Atlanta → San Francisco',d:'Frontier from $170',p:212,u:'https://www.kayak.com/flight-routes/Atlanta-Hartsfield-Jackson-ATL/San-Francisco-SFO'},
+ atl_la:{n:'Los Angeles → Atlanta',d:'Frontier from $142',p:166,u:'https://www.kayak.com/flight-routes/Los-Angeles-LAX/Atlanta-Hartsfield-Jackson-ATL'},
+ atl_sd:{n:'San Diego → Atlanta',d:'Frontier from $62',p:175,u:'https://www.kayak.com/flight-routes/San-Diego-SAN/Atlanta-Hartsfield-Jackson-ATL'}};
+const fl=()=>[FLY[B.home+'_out'],FLY[B.home+'_'+B.end]];
+const B=Object.assign({days:10,end:'la',home:'chi',bike:'cd',bed:'camp'},ls.get('budget',{}));
+const optH=(name,o,price,sub)=>`<label class="opt"><input type="radio" name="${name}" value="${esc(o.id)}"${B[name]===o.id?' checked':''}><span>${o.u?`<a href="${esc(o.u)}" target="_blank" rel="noopener">${esc(o.n)}</a>`:esc(o.n)}${o.d?`<small>${esc(o.d)}</small>`:''}</span><span class="pr num">${price}<small>${sub}</small></span></label>`;
+function renderOpts(){
+  $('obike').innerHTML=BIKES.map(o=>optH('bike',o,money(o.day),`/day · ${o.est?'est. ':''}${money(o.ow)} one-way`)).join('');
+  $('obed').innerHTML=BEDS.map(o=>optH('bed',o,money(o.night),'/night')).join('');
+  $('ofly').innerHTML=fl().map(o=>`<div class="opt" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><a href="${esc(o.u)}" target="_blank" rel="noopener">${esc(o.n)}</a><small>${esc(o.d)}</small></span><span class="pr num">${money(o.p)}</span></div>`).join('')}
+function seg(id,key){const el=$(id);el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(B[key])===b.dataset.v)));
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;B[key]=key==='days'?+b.dataset.v:b.dataset.v;ls.set('budget',B);segs();renderOpts();renderBudget();renderCal()}}
+function segs(){seg('sdays','days');seg('send','end');seg('shome','home');seg('shome2','home')}
+document.addEventListener('change',e=>{if(e.target.name==='bike'||e.target.name==='bed'){B[e.target.name]=e.target.value;ls.set('budget',B);renderBudget()}});
+function renderBudget(){
+  const bk=BIKES.find(x=>x.id===B.bike)||BIKES[0],bd=BEDS.find(x=>x.id===B.bed)||BEDS[0];
+  const miles=B.end==='sd'?1150:700,gas=miles/40*5.4;
+  const bikeC=bk.day*B.days+bk.ow,bedC=bd.night*(B.days-1)/3,flyC=fl().reduce((a,o)=>a+o.p,0);
+  const pp=bikeC+bedC+flyC+gas,grp=pp*3,pkg=9000,g=S.goal||10000;
+  $('tpp').textContent=money(pp);$('tgrp').textContent=money(grp);
+  $('tbrk').textContent=`Bike ${money(bikeC)} · Beds ${money(bedC)} · Flights ${money(flyC)} · Gas ${money(gas)}`;
+  $('tgap').textContent=S.raised>=grp?`Covered by ${money(S.raised)} raised`:`${money(grp-S.raised)} to go`;
+  const mx=Math.max(grp,pkg,g);
+  $('cmp').innerHTML=[['This build',grp,''],['EagleRider package',pkg,'p'],['Goal',g,'g']].map(([l,v,c])=>`<div><span>${l}</span><i class="${c}" style="width:${v/mx*100}%"></i><em>${money(v)}</em></div>`).join('')}
+segs();renderOpts();
+
+/* ---------- quests ---------- */
+const IDEAS=[["North coast", [{"t": "Bovine Bakery", "w": "Point Reyes Station", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/bovine", "lo": -122.808, "la": 38.069, "s": "Bakery in Point Reyes Station on Hwy 1. Riders stop for baked goods and coffee."}, {"t": "Oysters at The Marshall Store", "w": "Marshall · Tomales Bay", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/marshall", "lo": -122.894, "la": 38.161, "s": "Oyster bar on the Tomales Bay shoreline in Marshall, right on Hwy 1."}, {"t": "Brisket sandwich at Ginochio's Kitchen", "w": "Bodega Bay", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/ginochio", "lo": -123.048, "la": 38.333, "s": "Bodega Bay spot. One forum rider called it \"the best damn brisket sammie.\""}, {"t": "Anderson Valley Brewing Co.", "w": "Boonville · Hwy 128", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/avbc", "lo": -123.366, "la": 39.009, "s": "Brewery in Boonville on Hwy 128. Bring your own food."}]], ["Santa Cruz mountains", [{"t": "Alice's Restaurant", "w": "Skyline Blvd · Woodside", "u": "https://cb1100forum.net/forum/showthread.php?tid=14544", "i": "q/alices", "lo": -122.263, "la": 37.387, "s": "Rider hangout at Skyline Blvd and Hwy 84, reached through redwood twisties. Bikes, classic cars, gas pumps and good food; crowded on weekends."}, {"t": "Alpine Road climb", "w": "La Honda → Skyline", "u": "https://motorcyclemojo.com/2018/07/19-secrets-californias-southern-pacific-coast-highway/", "i": "q/alpine", "lo": -122.24, "la": 37.33, "s": "Narrow single-lane road with cracked pavement and blind corners, climbing from La Honda to Skyline with wide views at the top."}, {"t": "Artichoke soup at Duarte's Tavern", "w": "Pescadero", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/duarte", "lo": -122.383, "la": 37.255, "s": "Historic tavern in Pescadero known for artichoke soup and an artichoke omelette."}, {"t": "Swanton strawberry stand", "w": "north of Davenport", "u": "https://motorcyclemojo.com/2018/07/19-secrets-californias-southern-pacific-coast-highway/", "i": "q/swanton", "lo": -122.26, "la": 37.07, "s": "Farm stand about 6 miles north of Davenport selling homemade strawberry treats on the honor system."}, {"t": "Giant Dipper, 1924 coaster", "w": "Santa Cruz Boardwalk", "u": "https://motorcyclemojo.com/2018/07/19-secrets-californias-southern-pacific-coast-highway/", "i": "q/dipper", "lo": -122.018, "la": 36.964, "s": "The oldest roller coaster in California, a wooden coaster from 1924 on the Santa Cruz Beach Boardwalk."}]], ["Big Sur", [{"t": "Old Coast Road dirt to Bixby", "w": "Andrew Molera → Bixby Bridge", "u": "https://www.advpulse.com/adv-rides/california-central-coast-ride-guide/", "i": "q/oldcoast", "lo": -121.88, "la": 36.33, "s": "Unpaved road from Andrew Molera State Park through grassland and redwoods, coming out at Bixby Bridge with a different view of it."}, {"t": "McWay Falls overlook", "w": "Julia Pfeiffer Burns", "u": "https://www.advpulse.com/adv-rides/california-central-coast-ride-guide/", "i": "q/mcway", "lo": -121.672, "la": 36.158, "s": "Waterfall dropping onto a beach directly below Hwy 1 in Julia Pfeiffer Burns State Park. Park by the road and look over the cliff."}, {"t": "Camp above the fog", "w": "Prewitt Ridge · San Martin Top", "u": "https://www.advpulse.com/adv-rides/california-central-coast-ride-guide/", "i": "bigsur", "lo": -121.43, "la": 35.95, "s": "Ridge-top camping on Prewitt Ridge or San Martin Top, up dirt roads above the marine layer, with sunsets over the fog."}, {"t": "Lunch at Lucia Lodge", "w": "Lucia", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/lucia", "lo": -121.548, "la": 36.021, "s": "Cliffside lodge from 1931 in Lucia, south of Big Sur, often quieter than the lodges farther north."}, {"t": "Nacimiento-Fergusson Road", "w": "Kirk Creek → Fort Hunter Liggett", "u": "https://www.advpulse.com/adv-rides/motorcycle-ride-up-california-coast/", "i": "q/nacimiento", "lo": -121.42, "la": 36.01, "s": "Tight, exposed paved road climbing from Hwy 1 near Kirk Creek over the Santa Lucia Range to Fort Hunter Liggett. Storms close it at times."}]], ["Central coast", [{"t": "Jade hunting at Moonstone Beach", "w": "Cambria", "u": "https://motorcyclemojo.com/2018/07/19-secrets-californias-southern-pacific-coast-highway/", "i": "q/moonstone", "lo": -121.1, "la": 35.57, "s": "Uncrowded beach in Cambria where you can find agate, jade and quartz."}, {"t": "Santa Rosa Creek Road", "w": "Cambria → Hwy 46", "u": "https://motorcyclemojo.com/2018/07/19-secrets-californias-southern-pacific-coast-highway/", "i": "paso", "lo": -120.98, "la": 35.56, "s": "Twisty, steep, single-lane back road from Cambria over to Hwy 46."}, {"t": "Fish tacos at Ruddell's Smokehouse", "w": "Cayucos", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/cayucos", "lo": -120.893, "la": 35.448, "s": "Small smokehouse in Cayucos that forum riders recommend for fish tacos."}, {"t": "Madonna Inn", "w": "San Luis Obispo", "u": "https://ridermagazine.com/dont-miss-these-epic-motorcycle-stops-in-california/", "i": "q/madonna", "lo": -120.674, "la": 35.268, "s": "Wildly themed hotel in San Luis Obispo with a rider-friendly café."}, {"t": "Painted Rock and Soda Lake", "w": "Carrizo Plain", "u": "https://bayarearidersforum.com/forums/threads/carrizo-plains-trip-over-veterans-day-weekend.444219/page-2", "i": "q/paintedrock", "lo": -119.86, "la": 35.15, "s": "Rock alcove with ancient sacred paintings, and a white alkali lake, in Carrizo Plain National Monument. Quiet roads and light traffic."}, {"t": "Solvang Motorcycle Museum", "w": "Solvang", "u": "https://www.advpulse.com/adv-rides/california-central-coast-ride-guide/", "i": "q/motomuseum", "lo": -120.14, "la": 34.595, "s": "Collection of vintage and rare motorcycles in Solvang."}, {"t": "Chumash Painted Cave", "w": "above Santa Barbara", "u": "https://www.advpulse.com/adv-rides/california-central-coast-ride-guide/", "i": "q/chumash", "lo": -119.785, "la": 34.497, "s": "Small state historic park above Santa Barbara, off a narrow paved road, with Chumash cave paintings over 400 years old."}, {"t": "Camino Cielo ridge road", "w": "above Santa Barbara", "u": "https://www.advpulse.com/adv-rides/motorcycle-ride-up-california-coast/", "i": "q/cielo", "lo": -119.83, "la": 34.52, "s": "Mostly easy ridge road above Santa Barbara with mountain and ocean views."}]], ["Los Angeles", [{"t": "The Rock Store", "w": "Mulholland Hwy · Cornell", "u": "https://cb1100forum.net/forum/showthread.php?tid=14544", "i": "q/rockstore", "lo": -118.788, "la": 34.11, "s": "The LA-area bike hangout on Mulholland Hwy in Cornell, busiest on weekends with bikes and sports cars."}, {"t": "Neptune's Net", "w": "Malibu", "u": "https://bayarearidersforum.com/forums/threads/destination-ride-restaurants-feeling-it-what-are-your-favs.542643", "i": "q/neptune", "lo": -118.94, "la": 34.05, "s": "Seafood stop on PCH in Malibu, popular with riders."}, {"t": "Decker Canyon", "w": "Malibu", "u": "https://www.advpulse.com/adv-rides/motorcycle-ride-up-california-coast/", "i": "q/decker", "lo": -118.9, "la": 34.07, "s": "Tight, demanding canyon road dropping from the mountains to PCH in Malibu."}, {"t": "Breakfast at Newcomb's Ranch", "w": "Angeles Crest Hwy", "u": "https://ridermagazine.com/dont-miss-these-epic-motorcycle-stops-in-california/", "i": "q/newcomb", "lo": -118.019, "la": 34.32, "s": "Mountain lodge on the Angeles Crest Highway known for breakfast with canyon riders."}]], ["San Diego leg", [{"t": "Ortega Highway", "w": "San Juan Capistrano → Lake Elsinore", "u": "https://www.revzilla.com/common-tread/pie-palomar-and-police-twice-a-sunday-ride", "i": "q/ortega", "lo": -117.47, "la": 33.6, "s": "Hwy 74 over the Santa Ana Mountains from San Juan Capistrano to Lake Elsinore."}, {"t": "Mother's Kitchen", "w": "Palomar Mountain", "u": "https://www.thegsresources.com/_forum/threads/palomar-mountain-san-diego.78039/", "i": "palomar", "lo": -116.84, "la": 33.32, "s": "Lunch stop on Palomar Mountain where South Grade meets East Grade. South Grade is tight and twisty."}, {"t": "DeLuz Road", "w": "Fallbrook → Temecula", "u": "https://www.thegsresources.com/_forum/threads/palomar-mountain-san-diego.78039/", "i": "q/deluz", "lo": -117.25, "la": 33.45, "s": "Quiet road from Fallbrook to Temecula. A forum rider's favorite, best cruised around 30 mph."}, {"t": "Pie at Julian Pie Company", "w": "Julian", "u": "https://www.revzilla.com/common-tread/pie-palomar-and-police-twice-a-sunday-ride", "i": "q/juliapie", "lo": -116.602, "la": 33.078, "s": "Apple pie in the old gold-rush town of Julian. It gets much colder up here than in San Diego."}]]];
+const IPH={"q/bovine": ["Point Reyes Station", "https://commons.wikimedia.org/wiki/File:Point_Reyes_Station_(6474).JPG"], "q/marshall": ["Marshall, Tomales Bay", "https://commons.wikimedia.org/wiki/File:Marshall_California_shoreline.jpg"], "q/ginochio": ["Bodega Harbor", "https://commons.wikimedia.org/wiki/File:Bodega_Harbor_-_April_2023_-_Sarah_Stierch_01.jpg"], "q/avbc": ["Anderson Valley Brewing Co.", "https://commons.wikimedia.org/wiki/File:Anderson_Valley_Brewing_Company_-_November_2022_-_Sarah_Stierch_05.jpg"], "q/alices": ["Alice's Restaurant", "https://commons.wikimedia.org/wiki/File:Alice%27s_Restaurant,_fog,_KTM,_Moto_Guzzi..jpg"], "q/alpine": ["Skyline Blvd", "https://commons.wikimedia.org/wiki/File:San_Francisco_Bay_Area_Skyline_Blvd.jpg"], "q/duarte": ["Duarte's Tavern", "https://commons.wikimedia.org/wiki/File:Duarte%27s_Tavern.jpg"], "q/swanton": ["Strawberries", "https://commons.wikimedia.org/wiki/File:Strawberry_Picking.jpg"], "q/dipper": ["Giant Dipper", "https://commons.wikimedia.org/wiki/File:SantaCruz_BeachBoardwalk_GiantDipper_trackDSCN9382.JPG"], "q/oldcoast": ["Old Coast Road", "https://commons.wikimedia.org/wiki/File:Big_Sur_from_the_Old_Coast_Road.jpg"], "q/mcway": ["McWay Falls", "https://commons.wikimedia.org/wiki/File:McWay_Falls_Big_Sur_September_2012_002.jpg"], "q/lucia": ["Lucia", "https://commons.wikimedia.org/wiki/File:Looking_South_From_Lucia,_CA,_3_December,_2011.JPG"], "q/nacimiento": ["Nacimiento-Fergusson Rd", "https://commons.wikimedia.org/wiki/File:Nacimiento-Fergusson_Road_at_Highway_1.jpg"], "q/moonstone": ["Moonstone Beach", "https://commons.wikimedia.org/wiki/File:Cambria,_CA_15.jpg"], "q/cayucos": ["Cayucos", "https://commons.wikimedia.org/wiki/File:Cayucos_CA_-_beach.jpg"], "q/madonna": ["Madonna Inn", "https://commons.wikimedia.org/wiki/File:Madonna-inn-exterior-MCB.jpg"], "q/paintedrock": ["Painted Rock", "https://commons.wikimedia.org/wiki/File:Painted_Rock,_Formation_on_the_Carrizo_Plain_(8159020023).jpg"], "q/motomuseum": ["Solvang Motorcycle Museum", "https://commons.wikimedia.org/wiki/File:Solvang_Vintage_Motorcycle_Museum.jpg"], "q/chumash": ["Chumash Painted Cave", "https://commons.wikimedia.org/wiki/File:2009_07_09_camino_cielo_paradise_137.jpg"], "q/cielo": ["West Camino Cielo", "https://commons.wikimedia.org/wiki/File:240119-LosPadresNF-FS-WestCaminoCieloSantaYnezMountains-FB-001_(53572416679).jpg"], "q/rockstore": ["The Rock Store", "https://commons.wikimedia.org/wiki/File:Rock_Store_parking_lot_high_view.jpg"], "q/neptune": ["Neptune's Net", "https://commons.wikimedia.org/wiki/File:Neptune%27s_Net.jpg"], "q/decker": ["Santa Monica Mountains", "https://commons.wikimedia.org/wiki/File:Santa_monica_mountains_canyon.jpg"], "q/newcomb": ["Newcomb's Ranch", "https://commons.wikimedia.org/wiki/File:Ducati_Monster,_GSX-R_and_other_motorcycles_in_lot_at_Newcomb%27s_Ranch.jpg"], "q/ortega": ["Ortega Highway", "https://commons.wikimedia.org/wiki/File:Ortega_Highway_Between_San_Juan_Capistrano_and_Lake_Elsinore,_California_(5974112125).jpg"], "q/deluz": ["De Luz", "https://commons.wikimedia.org/wiki/File:De_Luz_Heights_Rd_looking_north_toward_Big_Rock_Ranch.JPG"], "q/juliapie": ["Julian Pie Company", "https://commons.wikimedia.org/wiki/File:The_Julian_Pie_Company_5.jpg"], "q/bovine2": ["Point Reyes Station", "https://commons.wikimedia.org/wiki/File:Point_Reyes_Station,_California_(June_12,_2019)_-_Emporium.jpg"], "q/bovine3": ["Point Reyes Station", "https://commons.wikimedia.org/wiki/File:Shoreline_Hwy_in_Point_Reyes_Station_(2009).jpg"], "q/marshall2": ["Tomales Bay near Marshall", "https://commons.wikimedia.org/wiki/File:Tomales_Bay,_near_Marshall,_California.jpg"], "q/ginochio2": ["Bodega Harbor", "https://commons.wikimedia.org/wiki/File:Bodega_Harbor_-_April_2023_-_Sarah_Stierch_02.jpg"], "q/ginochio3": ["Bodega Harbor from Bodega Head", "https://commons.wikimedia.org/wiki/File:Bodega_Harbor_from_Bodega_Head.jpg"], "q/avbc2": ["Anderson Valley Brewing Co.", "https://commons.wikimedia.org/wiki/File:Anderson_Valley_Brewing_Company_-_November_2022_-_Sarah_Stierch_08.jpg"], "q/avbc3": ["Boonville", "https://commons.wikimedia.org/wiki/File:Boonville,_California_sign_-_November_2022_-_Sarah_Stierch_01.jpg"], "q/alices2": ["Alice's Restaurant", "https://commons.wikimedia.org/wiki/File:Alice%27s_Restaurant,_Skyline_%26_Woodside_Rd.jpg"], "q/alices3": ["Alice's Restaurant", "https://commons.wikimedia.org/wiki/File:Alice%27s_Restaurant,_La_Honda,_CA.jpg"], "q/duarte2": ["Pescadero", "https://commons.wikimedia.org/wiki/File:Pescadero_Main_Street.jpg"], "q/swanton2": ["Davenport Beach", "https://commons.wikimedia.org/wiki/File:Davenport_Beach,_California,_Aug_2019.jpg"], "q/swanton3": ["Shark Fin Cove", "https://commons.wikimedia.org/wiki/File:Shark_Fin_Cove_near_Davenport,_California_(Unsplash).jpg"], "q/dipper2": ["Giant Dipper", "https://commons.wikimedia.org/wiki/File:SantaCruz_BeachBoardwalk_Fireball_GiantDipper_DSCN9392.JPG"], "q/dipper3": ["Giant Dipper", "https://commons.wikimedia.org/wiki/File:SantaCruz_BeachBoardwalk_GiantDipperFirstOutDSCN9409.JPG"], "q/mcway2": ["McWay Cove", "https://commons.wikimedia.org/wiki/File:McWay_Falls_Big_Sur_May_2011_006.jpg"], "q/mcway3": ["McWay Falls", "https://commons.wikimedia.org/wiki/File:McWay_Falls_Big_Sur_May_2011_001.jpg"], "q/fog2": ["Big Sur coast", "https://commons.wikimedia.org/wiki/File:Wea03310_-_Flickr_-_NOAA_Photo_Library.jpg"], "q/lucia2": ["Coast at Lucia", "https://commons.wikimedia.org/wiki/File:Central_Coast_@_Lucia_-_panoramio.jpg"], "q/lucia3": ["Lucia", "https://commons.wikimedia.org/wiki/File:Lucia_-_panoramio_(1).jpg"], "q/moonstone2": ["Moonstone Beach", "https://commons.wikimedia.org/wiki/File:Cambria,_CA_16.jpg"], "q/moonstone3": ["Cambria coast", "https://commons.wikimedia.org/wiki/File:Cambria,_CA_17.jpg"], "q/cayucos2": ["Cayucos Pier", "https://commons.wikimedia.org/wiki/File:Cayucos_pier_with_Rock_in_the_BG_(3195525081).jpg"], "q/cayucos3": ["Cayucos Pier", "https://commons.wikimedia.org/wiki/File:Cayucos_Pier_(3264244237).jpg"], "q/madonna2": ["Madonna Inn restaurant", "https://commons.wikimedia.org/wiki/File:Restaurant_-_Madonna_Inn_-_DSC05860.JPG"], "q/madonna3": ["Madonna Inn Silver Bar", "https://commons.wikimedia.org/wiki/File:Madonna_Inn_Silver_Bar_Cocktail_Lounge_01.jpg"], "q/paintedrock2": ["Painted Rock", "https://commons.wikimedia.org/wiki/File:Painted_Rock,_Formation_on_the_Carrizo_Plain_7_(8159061060).jpg"], "q/motomuseum2": ["1914 Indian V-Twin", "https://commons.wikimedia.org/wiki/File:1914_Indian_V_Twin.JPG"], "q/motomuseum3": ["1957 Aermacchi Chimera", "https://commons.wikimedia.org/wiki/File:1957_Aermacchi_Chimera.JPG"], "q/chumash2": ["Painted Cave", "https://commons.wikimedia.org/wiki/File:PaintedCaveArtCA.jpg"], "q/rockstore2": ["The Rock Store", "https://commons.wikimedia.org/wiki/File:RockStore_01.jpg"], "q/rockstore3": ["Rock Store bike line", "https://commons.wikimedia.org/wiki/File:Rock_Store_Bike_Line_2.jpg"], "q/neptune2": ["Neptune's Net", "https://commons.wikimedia.org/wiki/File:Neptune%27s_Net_2.png"], "q/neptune3": ["Neptune's Net", "https://commons.wikimedia.org/wiki/File:Neptune%27s_Net_-_panoramio.jpg"], "q/newcomb2": ["Newcomb's Ranch", "https://commons.wikimedia.org/wiki/File:Newcomb_Ranch_roadhouse,_CA-2,_parking_lot_and_sign.jpg"], "q/newcomb3": ["Angeles Crest Hwy", "https://commons.wikimedia.org/wiki/File:Angeles_Crest_Highway_2019.jpg"], "q/ortega2": ["Mission San Juan Capistrano", "https://commons.wikimedia.org/wiki/File:2019_Great_Stone_Church_from_Ortega_Highway.jpg"], "q/mothers2": ["Doane Valley, Palomar", "https://commons.wikimedia.org/wiki/File:Doane_Valley_Palomar_Mountain.jpg"], "q/juliapie2": ["Julian", "https://commons.wikimedia.org/wiki/File:Town_Julian_California_2013.jpg"]};
+const GAL={"q/bovine": ["q/bovine2", "q/bovine3"], "q/marshall": ["q/marshall2", "tomales"], "q/ginochio": ["q/ginochio2", "q/ginochio3"], "q/avbc": ["q/avbc2", "q/avbc3"], "q/alices": ["q/alices2", "q/alices3"], "q/duarte": ["q/duarte2"], "q/swanton": ["q/swanton2", "q/swanton3"], "q/dipper": ["q/dipper2", "q/dipper3", "santacruz"], "q/oldcoast": ["bixby"], "q/mcway": ["q/mcway2", "q/mcway3"], "bigsur": ["q/fog2"], "q/lucia": ["q/lucia2", "q/lucia3"], "q/nacimiento": ["bigsur"], "q/moonstone": ["q/moonstone2", "q/moonstone3"], "q/cayucos": ["q/cayucos2", "q/cayucos3"], "q/madonna": ["q/madonna2", "q/madonna3"], "q/paintedrock": ["q/paintedrock2", "carrizo"], "q/motomuseum": ["q/motomuseum2", "q/motomuseum3", "solvang"], "q/chumash": ["q/chumash2"], "q/rockstore": ["q/rockstore2", "q/rockstore3", "mulholland"], "q/neptune": ["q/neptune2", "q/neptune3", "malibu"], "q/decker": ["malibu", "mulholland"], "q/newcomb": ["q/newcomb2", "q/newcomb3"], "q/ortega": ["q/ortega2"], "palomar": ["q/mothers2"], "q/juliapie": ["q/juliapie2", "julian"]};
+const imgsOf=o=>o.im||(o.i?[o.i,...(GAL[o.i]||[])]:[]);
+const REG=IDEAS.map(x=>x[0]);
+S.found=[];
+function allIdeas(){const g=IDEAS.map(([r,l])=>[r,[...l]]);for(const f of S.found){const k=REG.indexOf(f.r);(k<0?(g.find(x=>x[0]==='More ideas')||(g.push(['More ideas',[]]),g[g.length-1])):g[k])[1].push(f)}return g}
+const findIdea=t=>allIdeas().flatMap(x=>x[1]).find(x=>x.t===t);
+function renderIdeas(){const have=new Set(S.quests.map(q=>q.title.toLowerCase()));
+  $('ideas').innerHTML=allIdeas().map(([r,list])=>{const l=list.filter(i=>!have.has(i.t.toLowerCase()));return l.length?`<div class="ig"><h4>${r}</h4><ul class="il">${l.map(i=>`<li data-open="${esc(i.t)}" tabindex="0">${i.i?`<img src="img/${i.i}.webp" alt="" loading="lazy">`:''}<div class="b"><span><b>${esc(i.t)}</b><small>${esc(i.w)}</small></span><button class="btn edit" data-idea="${esc(i.t)}">Add</button></div></li>`).join('')}</ul></div>`:''}).join('')}
+function addIdea(i){if(S.ro||!i||S.quests.some(q=>q.title.toLowerCase()===i.t.toLowerCase()))return;
+  const q={title:i.t,where:i.w,link:i.u,s:i.s||'',done:false,at:Date.now()};if(i.i)q.i=i.i;if(isFinite(i.lo)&&isFinite(i.la)){q.lo=i.lo;q.la=i.la}
+  const id=uid();S.quests.push({id,...q});renderQuests();put('quests/'+id,q)}
+$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-idea]');if(b){addIdea(findIdea(b.dataset.idea));return}
+  const c=e.target.closest('[data-open]');if(c)openQ(findIdea(c.dataset.open),true)});
+$('ideas').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open]')){e.preventDefault();openQ(findIdea(e.target.dataset.open),true)}});
+let qdCur=null;const G={l:[],n:0};
+function showG(){if(!G.l.length)return;$('qdimg').src='img/'+G.l[G.n]+'.webp';const c=CR[G.l[G.n]],a=$('gcr');a.hidden=!c;if(c){a.href=c[1];a.textContent='Photo: Wikimedia Commons'}const m=G.l.length>1;$('gprev').hidden=$('gnext').hidden=!m;$('gdots').innerHTML=m?G.l.map((_,k)=>`<i${k===G.n?' class="on"':''}></i>`).join(''):''}
+const stepG=d=>{if(G.l.length>1){G.n=(G.n+d+G.l.length)%G.l.length;showG()}};
+$('gprev').onclick=()=>stepG(-1);$('gnext').onclick=()=>stepG(1);$('qdimg').onclick=()=>stepG(1);
+$('qd').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')stepG(-1);else if(e.key==='ArrowRight')stepG(1)});
+function openQ(o,isIdea){if(!o)return;qdCur=isIdea?o:null;const d=$('qd');
+  G.l=imgsOf(o);G.n=0;$('qg').hidden=!G.l.length;showG();
+  $('qdt').textContent=o.t;$('qdw').textContent=o.w||'';$('qds').textContent=o.s||'';$('qds').hidden=!o.s;
+  const u=safeUrl(o.u);const a=$('qdsrc');a.hidden=!u;if(u)a.href=u;
+  $('qdadd').hidden=!isIdea||S.quests.some(q=>q.title.toLowerCase()===o.t.toLowerCase());
+  const mm=$('qdmap'),has=isFinite(o.lo)&&isFinite(o.la);mm.hidden=!has;
+  d.showModal();
+  if(has){const rt=ROUTES[RS.r]||ROUTES[0],P=rt.pts.map(pt),x=MX(o.lo),y=MY(o.la),xs=P.map(p=>p[0]).concat(x),ys=P.map(p=>p[1]).concat(y);
+    let x0=Math.min(...xs)-120,x1=Math.max(...xs)+120,y0=Math.min(...ys)-120,y1=Math.max(...ys)+120;
+    if(x1-x0<(y1-y0)*0.75){const c=(x0+x1)/2,w=(y1-y0)*0.75;x0=c-w/2;x1=c+w/2}
+    x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(1365,x1);y1=Math.min(1600,y1);
+    const sc=(y1-y0)/400,svg=$('qdsvg');svg.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);
+    const pl=P.map(p=>p.join(',')).join(' ');
+    svg.innerHTML=`<image href="img/map.webp" x="0" y="0" width="1365" height="1600"/><polyline points="${pl}" fill="none" stroke="#fff" stroke-width="${7*sc}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pl}" fill="none" stroke="#ff6a2b" stroke-width="${4*sc}" stroke-linejoin="round" stroke-linecap="round"/>`+
+      stopsOf(rt).map(q=>{const[a,b]=pt(q);return `<circle cx="${a}" cy="${b}" r="${3.5*sc}" fill="#0f3b57" stroke="#fff" stroke-width="${1.5*sc}"/>`}).join('')+
+      `<circle cx="${x}" cy="${y}" r="${16*sc}" fill="#ff6a2b" opacity=".25"/><circle cx="${x}" cy="${y}" r="${8*sc}" fill="#ff6a2b" stroke="#fff" stroke-width="${3*sc}"/>`;
+    $('qdrt').textContent=rt.n}}
+$('qd').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('qd'))$('qd').close()});
+$('qdadd').onclick=()=>{addIdea(qdCur);$('qdadd').hidden=true};
+/* find more */
+async function setupMore(){const sm=await (window.claude?.use?.('sample')||Promise.resolve(null)).catch(()=>null);if(!sm)return;
+  let lim={};try{lim=await sm.limits()}catch(e){}if(!lim.webSearch)return;
+  const btn=$('more');btn.hidden=false;
+  btn.onclick=async()=>{if(btn.disabled)return;btn.disabled=true;btn.textContent='Searching…';
+    const have=allIdeas().flatMap(x=>x[1]).map(i=>i.t).concat(S.quests.map(q=>q.title));
+    const prompt=`Find 8 side quests for a group motorcycle trip on California back roads and the coast, from San Francisco and the Mendocino coast south to Los Angeles and San Diego. Prefer places riders recommend on motorcycle and adventure-riding forums (ADVrider, Bay Area Riders Forum, Reddit motorcycle and ADV communities, ride reports): roads, food stops, viewpoints, hangouts, camps, odd sights. Skip anything in this list: ${JSON.stringify(have)}.
+Return only a JSON array. Each item: {"t": short name under 40 characters, "w": town or road under 40 characters, "s": one or two plain sentences on what it is and why riders go, "r": one of ${JSON.stringify(REG)}, "lo": longitude, "la": latitude, "u": https URL of the page where you found it}.`;
+    try{const res=await sm.json(prompt,{webSearch:true,modelTier:'default'});
+      const ok=(Array.isArray(res)?res:[]).filter(o=>o&&typeof o.t==='string'&&o.t.trim()&&typeof o.w==='string'&&typeof o.s==='string'&&safeUrl(o.u)&&+o.lo>-123.95&&+o.lo<-116.45&&+o.la>32.45&&+o.la<39.55&&!have.some(h=>h.toLowerCase()===o.t.trim().toLowerCase())).slice(0,8);
+      for(const o of ok){const it={t:o.t.trim().slice(0,60),w:o.w.trim().slice(0,60),s:o.s.trim().slice(0,400),r:REG.includes(o.r)?o.r:'More ideas',lo:+o.lo,la:+o.la,u:o.u,at:Date.now()},id=uid();
+        S.found.push({id,...it});put('ideas/'+id,it)}
+      renderIdeas();btn.textContent=ok.length?'Find more ideas':'No new ideas found';
+    }catch(e){btn.textContent=e&&e.code==='rate_limited'?'Try again later':'Search failed'}
+    btn.disabled=false;setTimeout(()=>{if(!btn.disabled)btn.textContent='Find more ideas'},4000)}}
+let editing=null;
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+function renderQuests(){renderIdeas();
+  const list=[...S.quests].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.at||0)-(b.at||0));
+  $('qlist').innerHTML=list.map(q=>{const id=esc(q.id);
+    if(editing===q.id)return `<li data-id="${id}"><span></span><div class="ed"><input class="fld" data-f="title" value="${esc(q.title)}" aria-label="Quest"><input class="fld" data-f="where" value="${esc(q.where)}" aria-label="Where"><input class="fld" data-f="link" value="${esc(q.link)}" aria-label="Link"></div><span><button class="btn pri" data-save>Save</button></span></li>`;
+    const u=safeUrl(q.link);
+    return `<li data-id="${id}" class="${q.done?'done':''}"><input type="checkbox" data-done${q.done?' checked':''} aria-label="Done"${S.ro?' disabled':''}><div><span class="t"><button data-q>${esc(q.title)}</button></span>${q.where?`<small>${esc(q.where)}</small>`:''}</div><span class="row edit"><button class="btn" data-edit>Edit</button><button class="x" data-del="quests/${id}" aria-label="Delete">✕</button></span></li>`}).join('')}
+$('qform').addEventListener('submit',e=>{e.preventDefault();const title=$('qtitle').value.trim();if(!title)return;
+  const q={title,where:$('qwhere').value.trim(),link:$('qlink').value.trim(),done:false,at:Date.now()},id=uid();
+  S.quests.push({id,...q});renderQuests();put('quests/'+id,q);$('qform').reset();$('qtitle').focus()});
+$('qlist').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const q=S.quests.find(x=>x.id===li.dataset.id);if(!q)return;
+  if(e.target.closest('[data-q]')){openQ({t:q.title,w:q.where,s:q.s,u:q.link,i:q.i,lo:q.lo,la:q.la},false);return}
+  if(e.target.closest('[data-edit]')){editing=q.id;renderQuests();$('qlist').querySelector(`[data-id="${CSS.escape(q.id)}"] input`)?.focus()}
+  if(e.target.closest('[data-save]')){li.querySelectorAll('[data-f]').forEach(i=>q[i.dataset.f]=i.value.trim());if(!q.title)return;editing=null;renderQuests();put('quests/'+q.id,strip(q))}});
+$('qlist').addEventListener('change',e=>{if(!e.target.matches('[data-done]'))return;const q=S.quests.find(x=>x.id===e.target.closest('li').dataset.id);if(!q)return;q.done=e.target.checked;renderQuests();put('quests/'+q.id,strip(q))});
+const strip=o=>{const {id,...r}=o;return r};
+
+/* ---------- map + routes ---------- */
+const MX=lo=>(lo+180)/360*65536-39*256-220;
+const MY=la=>{const p=la*Math.PI/180;return (1-Math.asinh(Math.tan(p))/Math.PI)/2*65536-97*256-85};
+const pt=([lo,la])=>[MX(lo),MY(la)];
+/* each route: list of [lon,lat] points; a point with a 3rd value is a stop key; 'f' flag in 4th marks the segment after it as freeway/city */
+const ROUTES=[
+ {n:'Coast classic',days:'8–9 days',mi:'620',fwy:'~6 mi',end:'Los Angeles',
+  stops:{bridge:'Skyline Blvd (35) → Hwy 1',pigeon:'Hwy 1',santacruz:'Hwy 1 · San Juan Rd',monterey:'Hwy 1',bixby:'Hwy 1',seals:'Hwy 1',hearst:'Hwy 1 → Price Canyon Rd',pismo:'Foxen Canyon Rd',solvang:'Hwy 154 San Marcos Pass',sb:'Hwy 192 → Hwy 150',ojai:'Hwy 33 → Hwy 1 → Mulholland Hwy',mulholland:'Topanga Canyon Blvd',smpier:''},
+  pts:[[-122.478,37.81,'bridge'],[-122.475,37.76],[-122.47,37.72],[-122.49,37.62],[-122.515,37.57],[-122.51,37.54],[-122.43,37.46],[-122.39,37.33],[-122.40,37.18,'pigeon'],[-122.30,37.11],[-122.19,37.01],[-122.03,36.97,'santacruz'],[-121.90,36.98],[-121.80,36.91],[-121.79,36.80],[-121.80,36.68],[-121.94,36.58,'monterey'],[-121.92,36.54],[-121.94,36.51],[-121.90,36.37,'bixby'],[-121.88,36.31],[-121.80,36.27],[-121.78,36.22],[-121.70,36.15],[-121.55,36.02],[-121.50,35.99],[-121.40,35.89],[-121.33,35.78],[-121.28,35.67,'seals'],[-121.19,35.64],[-121.17,35.685,'hearst'],[-121.09,35.56],[-120.90,35.44],[-120.85,35.37],[-120.66,35.28],[-120.62,35.14,'pismo'],[-120.59,35.12],[-120.40,34.93],[-120.29,34.86],[-120.23,34.80],[-120.12,34.67],[-120.14,34.60,'solvang'],[-119.98,34.58],[-119.83,34.51],[-119.69,34.41,'sb'],[-119.62,34.44],[-119.52,34.40],[-119.45,34.42],[-119.33,34.40],[-119.24,34.45,'ojai','f'],[-119.27,34.36,null,'f'],[-119.29,34.28],[-119.21,34.19],[-119.06,34.09],[-118.93,34.045],[-118.88,34.09],[-118.79,34.10,'mulholland'],[-118.70,34.09],[-118.60,34.05],[-118.56,34.04],[-118.497,34.009,'smpier']]},
+ {n:'North loop + coast',days:'11–12 days',mi:'1,175',fwy:'~40 mi',end:'San Diego',
+  stops:{bridge:'Hwy 1 · Stinson Beach',ptreyes:'Hwy 1',tomales:'Hwy 1',jenner:'Hwy 1',mendo:'Hwy 128',hendy:'Hwy 128 → Hwy 116 → Lucas Valley Rd',bigbasin:'Hwy 9',santacruz:'Hwy 1',monterey:'Hwy 1',bixby:'Hwy 1',seals:'Hwy 1 → Foxen Canyon Rd',solvang:'Hwy 154',sb:'Hwy 150 → Hwy 33',mulholland:'PCH through the beach cities',dana:'Ortega Hwy (74)',palomar:'S6 → Hwy 79',julian:'Hwy 78 → Hwy 67',sd:''},
+  pts:[[-122.478,37.81,'bridge'],[-122.50,37.86],[-122.53,37.88],[-122.64,37.90],[-122.68,37.93],[-122.79,38.04],[-122.88,38.00,'ptreyes'],[-122.81,38.07],[-122.89,38.16,'tomales'],[-122.90,38.25],[-122.92,38.32],[-123.05,38.33],[-123.12,38.45,'jenner'],[-123.24,38.51],[-123.40,38.65],[-123.45,38.71],[-123.53,38.77],[-123.69,38.91],[-123.72,39.13],[-123.77,39.20],[-123.80,39.305,'mendo'],[-123.77,39.20],[-123.62,39.15],[-123.56,39.15],[-123.47,39.07,'hendy'],[-123.37,39.01],[-123.27,38.90],[-123.02,38.80],[-122.90,38.70],[-122.87,38.61],[-122.89,38.47],[-122.82,38.40],[-122.64,38.23],[-122.72,38.07],[-122.60,38.04],[-122.53,38.00,null,'f'],[-122.50,37.90,null,'f'],[-122.478,37.81,null,'f'],[-122.475,37.76],[-122.47,37.70],[-122.40,37.55],[-122.30,37.42],[-122.16,37.27],[-122.12,37.17,'bigbasin'],[-122.07,37.05],[-122.03,36.97,'santacruz'],[-121.90,36.98],[-121.80,36.91],[-121.79,36.80],[-121.80,36.68],[-121.94,36.58,'monterey'],[-121.92,36.54],[-121.94,36.51],[-121.90,36.37,'bixby'],[-121.88,36.31],[-121.80,36.27],[-121.78,36.22],[-121.70,36.15],[-121.55,36.02],[-121.40,35.89],[-121.33,35.78],[-121.28,35.67,'seals'],[-121.09,35.56],[-120.90,35.44],[-120.85,35.37],[-120.66,35.28],[-120.62,35.14],[-120.40,34.93],[-120.29,34.86],[-120.23,34.80],[-120.12,34.67],[-120.14,34.60,'solvang'],[-119.98,34.58],[-119.83,34.51],[-119.69,34.41,'sb'],[-119.52,34.40],[-119.45,34.42],[-119.33,34.40],[-119.24,34.45,null,'f'],[-119.27,34.36,null,'f'],[-119.29,34.28],[-119.21,34.19],[-119.06,34.09],[-118.93,34.045],[-118.88,34.09],[-118.79,34.10,'mulholland','f'],[-118.70,34.09,null,'f'],[-118.60,34.05,null,'f'],[-118.50,34.01,null,'f'],[-118.45,33.98,null,'f'],[-118.41,33.89,null,'f'],[-118.39,33.84,null,'f'],[-118.40,33.78,null,'f'],[-118.29,33.74,null,'f'],[-118.19,33.77,null,'f'],[-118.10,33.74,null,'f'],[-118.00,33.66,null,'f'],[-117.90,33.61,null,'f'],[-117.78,33.54,null,'f'],[-117.70,33.465,'dana'],[-117.66,33.50],[-117.53,33.58],[-117.41,33.65],[-117.27,33.58],[-117.15,33.49],[-117.08,33.36],[-116.97,33.31],[-116.86,33.34,'palomar'],[-116.76,33.23],[-116.67,33.11],[-116.60,33.08,'julian','f'],[-116.87,33.04,null,'f'],[-116.95,32.90,null,'f'],[-117.05,32.80,null,'f'],[-117.16,32.72,'sd']]},
+ {n:'Inland backroads',days:'10 days',mi:'690',fwy:'~6 mi',end:'Los Angeles',
+  stops:{bridge:'Skyline Blvd (35) → Hwy 9',bigbasin:'Hwy 9 → Hwy 129 → Hwy 25',pinnacles:'Hwy 25 → Nacimiento-Fergusson Rd',bigsur:'Hwy 1',seals:'Hwy 1',hearst:'Santa Rosa Creek Rd',paso:'Hwy 58',carrizo:'Soda Lake Rd → Hwy 166 → Hwy 33',ojai:'Hwy 33 → Hwy 1 → Mulholland Hwy',mulholland:'Topanga Canyon Blvd',smpier:''},
+  pts:[[-122.478,37.81,'bridge'],[-122.475,37.76],[-122.47,37.70],[-122.40,37.55],[-122.30,37.42],[-122.16,37.27],[-122.12,37.17,'bigbasin'],[-122.07,37.05],[-122.03,36.97],[-121.80,36.91],[-121.65,36.90],[-121.54,36.85],[-121.40,36.85],[-121.30,36.70],[-121.20,36.55],[-121.15,36.49,'pinnacles'],[-121.10,36.35],[-121.13,36.21],[-121.17,36.03],[-121.30,36.01],[-121.49,35.99,'bigsur'],[-121.40,35.89],[-121.33,35.78],[-121.28,35.67,'seals'],[-121.19,35.64],[-121.17,35.685,'hearst'],[-121.09,35.56],[-120.95,35.58],[-120.69,35.63,'paso'],[-120.52,35.52],[-120.40,35.37],[-120.10,35.30],[-119.86,35.19,'carrizo'],[-119.73,34.98],[-119.47,34.93],[-119.40,34.83],[-119.35,34.65],[-119.27,34.51],[-119.24,34.45,'ojai','f'],[-119.27,34.36,null,'f'],[-119.29,34.28],[-119.21,34.19],[-119.06,34.09],[-118.93,34.045],[-118.88,34.09],[-118.79,34.10,'mulholland'],[-118.70,34.09],[-118.60,34.05],[-118.56,34.04],[-118.497,34.009,'smpier']]}];
+const DETOURS=[
+ {n:'Panoramic Hwy · Mt Tam',mi:15,pts:[[-122.53,37.88],[-122.58,37.91],[-122.64,37.90]]},
+ {n:'Alpine Rd · Alice\'s',mi:12,pts:[[-122.25,37.40],[-122.30,37.32]]},
+ {n:'Old Coast Rd · gravel',mi:10,pts:[[-121.90,36.37],[-121.84,36.33],[-121.83,36.28]]},
+ {n:'Carmel Valley Rd → Arroyo Seco',mi:60,pts:[[-121.92,36.54],[-121.73,36.48],[-121.45,36.36],[-121.32,36.24]]},
+ {n:'Figueroa Mountain Rd',mi:35,pts:[[-120.12,34.67],[-120.0,34.76],[-119.93,34.66]]},
+ {n:'Gibraltar Rd',mi:10,pts:[[-119.69,34.43],[-119.66,34.49]]},
+ {n:'Angeles Crest Hwy',mi:66,pts:[[-118.18,34.22],[-117.95,34.34],[-117.68,34.37]]}];
+const RPH={"r/bridge2": ["Golden Gate from Lands End", "https://commons.wikimedia.org/wiki/File:San_Francisco_Bay,_Golden_Gate_Bridge_and_Marin_Headlands_at_sunset.jpg"], "r/bridge3": ["Golden Gate Bridge", "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_North_view.jpg"], "r/pigeon2": ["Pigeon Point Lighthouse", "https://commons.wikimedia.org/wiki/File:Lighthouse_California-06716_-_Pigeon_Point_Lighthouse_(21109830133).jpg"], "r/monterey2": ["Bird Rock, 17-Mile Drive", "https://commons.wikimedia.org/wiki/File:17-Mile_Drive_Bird_Rock_01_2013.jpg"], "r/monterey3": ["17-Mile Drive", "https://commons.wikimedia.org/wiki/File:17-Mile_Drive_Monterey_September_2012_001.jpg"], "r/seals2": ["Elephant seals", "https://commons.wikimedia.org/wiki/File:Elephant_seals_fighting.jpg"], "r/hearst2": ["Neptune Pool, Hearst Castle", "https://commons.wikimedia.org/wiki/File:Hearst_Castle_Neptune_Pool_September_2012_001.jpg"], "r/pismo2": ["Pismo Beach Pier", "https://commons.wikimedia.org/wiki/File:Pismo_Beach_(California,_USA),_Pier_--_2012_--_4767.jpg"], "r/solvang2": ["Copenhagen Street, Solvang", "https://commons.wikimedia.org/wiki/File:Copenhagen_Street,_Solvang_CA_-_panoramio.jpg"], "r/sb2": ["Mission Santa Barbara", "https://commons.wikimedia.org/wiki/File:Mission_Santa_Barbara.jpg"], "r/ojai2": ["Downtown Ojai", "https://commons.wikimedia.org/wiki/File:Downtown_Ojai_2019-333.jpg"], "r/smpier2": ["Pacific Park, Santa Monica Pier", "https://commons.wikimedia.org/wiki/File:Pacific_Park_-_Santa_Monica_Pier.jpg"], "r/ptreyes2": ["Cypress Tree Tunnel, Point Reyes", "https://commons.wikimedia.org/wiki/File:Cypress_Tree_Tunnel,_Point_Reyes_National_Seashore_(52792099364).jpg"], "r/jenner2": ["Goat Rock Beach, Jenner", "https://commons.wikimedia.org/wiki/File:Goat_Rock_Beach,_looking_north_01.jpg"], "r/mendo2": ["Mendocino village and headlands", "https://commons.wikimedia.org/wiki/File:Mendocino_village_and_Headlands.jpg"], "r/hendy2": ["Hendy Woods", "https://commons.wikimedia.org/wiki/File:Hendy_Woods.jpg"], "r/pinnacles2": ["High Peaks, Pinnacles", "https://commons.wikimedia.org/wiki/File:High_Peaks_Trail_in_Pinnacles_National_Park,_California,_US.jpg"], "r/paso2": ["Paso Robles vineyards", "https://commons.wikimedia.org/wiki/File:Paso_Robles_AVA_vineyards_at_Justin.jpg"], "r/sd2": ["La Jolla Cove", "https://commons.wikimedia.org/wiki/File:La_Jolla_Cove_1_2016-05-17.jpg"]};
+const RIM={"bridge": ["r/bridge2", "r/bridge3"], "pigeon": ["r/pigeon2"], "santacruz": ["q/dipper", "q/dipper2"], "monterey": ["r/monterey2", "r/monterey3"], "bixby": ["q/oldcoast", "q/fog2"], "seals": ["r/seals2"], "hearst": ["r/hearst2", "q/moonstone"], "pismo": ["r/pismo2"], "solvang": ["r/solvang2", "q/motomuseum"], "sb": ["r/sb2", "q/cielo"], "ojai": ["r/ojai2"], "mulholland": ["q/rockstore", "q/decker"], "smpier": ["r/smpier2"], "ptreyes": ["r/ptreyes2", "q/bovine"], "tomales": ["q/marshall", "q/marshall2"], "jenner": ["r/jenner2"], "mendo": ["r/mendo2"], "hendy": ["r/hendy2", "q/avbc3"], "bigbasin": ["redwoods"], "dana": ["q/ortega2", "q/ortega"], "palomar": ["q/mothers2"], "julian": ["q/juliapie", "q/juliapie2"], "sd": ["r/sd2"], "pinnacles": ["r/pinnacles2"], "bigsur": ["q/mcway", "q/lucia2"], "paso": ["r/paso2"], "carrizo": ["q/paintedrock", "q/paintedrock2"], "malibu": ["q/neptune"]};
+const RD={"bridge": "Opened in 1937 at the mouth of San Francisco Bay. The Marin Headlands just north have the classic view back at the bridge and the city.", "pigeon": "115-foot lighthouse from 1872 on the cliffs south of Pescadero, one of the tallest on the West Coast. There's a hostel on the grounds.", "santacruz": "Surf town with the 1907 Beach Boardwalk amusement park and the Giant Dipper coaster on Main Beach.", "monterey": "Toll road through Pebble Beach past the Lone Cypress, Bird Rock and rocky coves. Motorcycles are not allowed on the drive itself.", "bixby": "Concrete arch bridge from 1932 on Hwy 1, about 13 miles south of Carmel. Pullouts at both ends for photos.", "seals": "Elephant seal rookery right off Hwy 1 north of San Simeon. Free viewing boardwalk; pups are born in winter.", "hearst": "William Randolph Hearst's hilltop estate above San Simeon, seen on guided tours from the visitor center on Hwy 1.", "pismo": "Dunes just south of Pismo Beach, the only California state park where you can drive on the sand.", "solvang": "Danish-style village from 1911 in the Santa Ynez Valley, with windmills, bakeries and a vintage motorcycle museum.", "sb": "Stearns Wharf, from 1872, at the foot of State Street. Hwy 154 and Camino Cielo climb into the mountains behind town.", "ojai": "Valley town below the Topa Topa Mountains, known for the pink glow on the ridge at sunset. Hwy 33 heads north from here.", "mulholland": "Canyon road through the Santa Monica Mountains with tight curves and rider stops like the Rock Store.", "smpier": "End of the coast route, with Pacific Park's Ferris wheel and the end-of-Route 66 sign.", "ptreyes": "1870 lighthouse at the windy tip of Point Reyes, down more than 300 steps from the cliff top.", "tomales": "Long, narrow bay along the San Andreas Fault, lined with oyster bars on Hwy 1.", "jenner": "Village where the Russian River meets the ocean. Seals haul out at the river mouth, and Hwy 1 north climbs high above the sea.", "mendo": "Victorian village on a headland, ringed by bluff-top trails over sea caves.", "hendy": "Hendy Woods State Park on Hwy 128 near Philo, with old-growth redwood groves in the Anderson Valley.", "bigbasin": "California's oldest state park, from 1902, with old-growth redwoods. Much of it burned in 2020 and it is reopening in stages.", "dana": "Harbor town below high bluffs. Ortega Highway (74) starts nearby in San Juan Capistrano.", "palomar": "Mountain north of San Diego with Palomar Observatory at the top and the tight curves of South Grade Road.", "julian": "Old gold-rush town in the mountains east of San Diego, known for apple pie.", "sd": "End of the north loop. La Jolla Cove has sea lions on the rocks.", "pinnacles": "Volcanic spires and talus caves where California condors fly. Reached from the east on Hwy 25.", "bigsur": "Kirk Creek campground on a bluff over the ocean, at the bottom of Nacimiento-Fergusson Road.", "paso": "Paso Robles wine country, on quiet back roads between the coast and the Carrizo Plain.", "carrizo": "Grassland, white Soda Lake and Painted Rock in Carrizo Plain National Monument. Wildflowers in spring.", "malibu": "Point Dume headland in Malibu, with cliffs over the beaches on PCH."};
+const CR=Object.assign({},...Object.entries(PH).map(([k,v])=>({[k]:v})),IPH,RPH);
+const RS=Object.assign({r:0,det:true,stop:-1},ls.get('rs2',{}));
+$('dtog').checked=RS.det;
+$('dtog').onchange=e=>{RS.det=e.target.checked;ls.set('rs2',RS);drawMap()};
+const SVGNS='http://www.w3.org/2000/svg';
+function stopsOf(rt){return rt.pts.filter(p=>p[2])}
+function drawMap(){
+  const rt=ROUTES[RS.r],P=rt.pts.map(pt);
+  let h='<defs><clipPath id="cc"><circle r="34"/></clipPath></defs>';
+  if(RS.det)h+=DETOURS.map(d=>`<polyline points="${d.pts.map(pt).map(p=>p.join(',')).join(' ')}" fill="none" stroke="#0f3b57" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>`).join('');
+  h+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+  h+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff6a2b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for(let i=0;i<P.length-1;i++)if(rt.pts[i][3]==='f')h+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[i+1][0]}" y2="${P[i+1][1]}" stroke="#c2185b" stroke-width="8" stroke-dasharray="12 8"/>`;
+  const st=stopsOf(rt);
+  const order=st.map((s,k)=>k).sort((a,b)=>(a===RS.stop)-(b===RS.stop));
+  for(const k of order){const s=st[k],[x,y]=pt(s),sel=k===RS.stop,sc=sel?1.35:1;
+    h+=`<g class="pin" data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${sc})"><circle r="38" fill="${sel?'#ff6a2b':'#fff'}"/><image href="img/${s[2]}.webp" x="-34" y="-34" width="68" height="68" preserveAspectRatio="xMidYMid slice" clip-path="url(#cc)"/><circle cx="26" cy="-26" r="14" fill="#0f3b57"/><text x="26" y="-21" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Inter,sans-serif">${k+1}</text></g>`}
+  $('msvg').innerHTML=h;
+}
+function renderRoute(){
+  const rt=ROUTES[RS.r];
+  $('rbtn').innerHTML=ROUTES.map((r,i)=>`<button class="btn${i===RS.r?' on':''}" data-r="${i}" aria-pressed="${i===RS.r}">${r.n}</button>`).join('');
+  $('rstats').innerHTML=[[rt.days,'length'],[rt.mi+' mi','distance'],[rt.fwy,'freeway'],[rt.end,'drop-off']].map(([b,l])=>`<div><b class="num">${b}</b>${l}</div>`).join('');
+  const st=stopsOf(rt);
+  $('stops').innerHTML=st.map((s,k)=>{const key=s[2],road=rt.stops[key]||'',busy=s[3]==='f';
+    return `<li><button data-k="${k}"${k===RS.stop?' aria-current="true"':''}><img src="img/${key}.webp" alt="" loading="lazy"><span class="tx"><b><span class="k">${k+1}</span>${esc(PH[key][0])}</b>${road?`<small class="${busy?'busy':''}">→ ${esc(road)}</small>`:''}</span></button></li>`}).join('');
+  $('dlist').innerHTML=DETOURS.map(d=>`<li><span>${d.n}</span><span class="num">${d.mi} mi</span></li>`).join('');
+  drawMap()}
+function pick(k,scroll){RS.stop=RS.stop===k&&!scroll?-1:k;ls.set('rs2',RS);
+  $('stops').querySelectorAll('[data-k]').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.k===RS.stop));
+  if(scroll)$('stops').querySelector(`[data-k="${k}"]`)?.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+  drawMap()}
+$('rbtn').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;RS.r=+b.dataset.r;RS.stop=-1;ls.set('rs2',RS);renderRoute()};
+function openStop(k){const rt=ROUTES[RS.r],st=stopsOf(rt)[k];if(!st)return;const key=st[2];
+  openQ({t:PH[key][0],w:rt.stops[key]?'→ '+rt.stops[key]:'',s:RD[key]||'',i:key,im:[key,...(RIM[key]||[])],lo:st[0],la:st[1]},false)}
+$('stops').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k;if(RS.stop!==k)pick(k,false);openStop(k)}};
+$('msvg').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g){pick(+g.dataset.k,true);openStop(+g.dataset.k)}});
+
+
+/* ---------- data ---------- */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function setRO(v){S.ro=v;document.body.classList.toggle('ro',v);renderQuests()}
+async function put(path,data){if(!S.db||S.ro)return;try{await S.db.doc(path).set(data)}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted'))setRO(true)}}
+async function del(path){if(!S.db||S.ro)return;try{await S.db.doc(path).delete()}catch(e){}}
+function sub(c,fn){S.db.collection(c).onSnapshot(s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{})}
+async function connect(){
+  const db=window.tripStore||await new Promise(r=>addEventListener('tripstore',()=>r(window.tripStore),{once:true}));
+  if(!db){setRO(true);return}
+  S.db=db;
+  sub('riders',rows=>{S.riders=rows.map(r=>pending[r.id]?(S.riders.find(x=>x.id===r.id)||r):r);renderRiders();renderCal()});
+  sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
+  sub('quests',rows=>{S.quests=rows;if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
+  db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
+  db.doc('meta/prices').onSnapshot(s=>{if(!s.exists)return;const d=s.data();
+    const ok=a=>Array.isArray(a)&&a.length&&a.every(o=>o&&o.id&&o.n&&isFinite(o.day??o.night));
+    if(ok(d.bikes))BIKES=d.bikes.map(o=>({...o,u:safeUrl(o.u)}));if(ok(d.beds))BEDS=d.beds.map(o=>({...o,u:safeUrl(o.u)}));
+    if(d.fly&&typeof d.fly==='object')for(const[k,o]of Object.entries(d.fly))if(FLY[k]&&o&&isFinite(o.p))FLY[k]={...FLY[k],...o,u:safeUrl(o.u)||FLY[k].u};
+    if(d.checked)$('checked').textContent='checked '+String(d.checked);renderOpts();renderBudget()},()=>{});
+  db.doc('meta/progress').onSnapshot(s=>{if(s.exists){S.raised=+s.data().raised||0;renderGoal()}},()=>{});
+}
+
+renderGoal();renderRiders();renderCal();renderQuests();renderRoute();route();
+connect();setupMore();
+}
+</script>
+<script type="module" src="store.js"></script>
+</body>
+</html>

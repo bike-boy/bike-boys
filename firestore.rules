@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function rider() {
+      return request.auth != null && request.auth.token.email in
+        ['jbiker@bike-boys.github.io', 'abiker@bike-boys.github.io', 'pbiker@bike-boys.github.io'];
+    }
+    match /riders/{id} {
+      allow read: if rider();
+      allow write: if rider() && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['name', 'c', 'days'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.days is list && request.resource.data.days.size() <= 400));
+    }
+    match /quests/{id} {
+      allow read: if rider();
+      allow write: if rider() && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['title', 'where', 'link', 's', 'i', 'lo', 'la', 'done', 'at'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200));
+    }
+    match /{other=**} {
+      allow read, write: if false;
+    }
+  }
+}
