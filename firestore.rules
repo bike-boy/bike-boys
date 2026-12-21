@@ -18,6 +18,24 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['title', 'where', 'link', 's', 'i', 'lo', 'la', 'done', 'at'])
         && request.resource.data.title is string && request.resource.data.title.size() <= 200));
     }
+    function lvl(n) {
+      return n is int && n >= 0 && n <= 5;
+    }
+    match /reqs/{id} {
+      allow read: if rider();
+      allow write: if rider() && id == 'state'
+        && request.resource.data.keys().hasOnly(['license', 'date', 'money']);
+    }
+    match /skills/{id} {
+      allow read: if rider();
+      allow write: if rider() && request.auth.token.email == id + '@bike-boys.github.io'
+        && request.resource.data.keys().hasAll(['speed', 'nature', 'charisma', 'engineering', 'constitution', 'cooking'])
+        && request.resource.data.keys().hasOnly(['speed', 'nature', 'charisma', 'engineering', 'constitution', 'cooking'])
+        && lvl(request.resource.data.speed) && lvl(request.resource.data.nature) && lvl(request.resource.data.charisma)
+        && lvl(request.resource.data.engineering) && lvl(request.resource.data.constitution) && lvl(request.resource.data.cooking)
+        && request.resource.data.speed + request.resource.data.nature + request.resource.data.charisma
+          + request.resource.data.engineering + request.resource.data.constitution + request.resource.data.cooking <= 10;
+    }
     match /{other=**} {
       allow read, write: if false;
     }

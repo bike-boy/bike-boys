@@ -12,4 +12,4 @@ const form=document.getElementById('lform');
 form.addEventListener('submit',e=>{e.preventDefault();document.getElementById('lerr').textContent='';
   signInWithEmailAndPassword(auth,document.getElementById('luser').value.trim().toLowerCase()+'@bike-boys.github.io',document.getElementById('lpass').value)
   .catch(()=>{document.getElementById('lerr').textContent='Wrong username or password'})});
-onAuthStateChanged(auth,u=>{if(!u||window.tripStore)return;document.body.classList.remove('locked');window.tripStore=store;dispatchEvent(new Event('tripstore'))});
+onAuthStateChanged(auth,u=>{if(!u||window.tripStore)return;window.tripUser=u.email.split('@')[0];document.body.classList.remove('locked');window.tripStore=store;dispatchEvent(new Event('tripstore'))});
