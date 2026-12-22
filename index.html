@@ -266,10 +266,13 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 .sheet .sh b{font-family:P2P,monospace;font-weight:400;color:var(--gold)}
 .st{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;margin:6px 0}
 .pips{display:flex;gap:6px}
-.pips button{width:26px;height:26px;padding:0;background:transparent;border:2px solid var(--line);border-radius:0}
-.pips button.on{background:var(--gold);border-color:var(--gold)}
-.pips button:disabled{cursor:default}
-#reqlist small{white-space:nowrap}
+#board li{grid-template-columns:minmax(0,1fr) auto}
+#board .t small{font-weight:400;color:var(--gold)}
+.who{display:flex;gap:14px;flex-wrap:wrap}
+.who label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){#board li{grid-template-columns:1fr}}
+.pips i{width:26px;height:26px;border:2px solid var(--line);display:block}
+.pips i.on{background:var(--gold);border-color:var(--gold)}
 </style>
 </head>
 <body class="locked">
@@ -278,7 +281,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   <div class="bar1">
     <div class="brand">Cali coast ride</div>
     <nav class="tabs" aria-label="Sections">
-      <a href="#reqs">Quest requirements</a>
+      <a href="#board">Quest board</a>
       <a href="#dates">Dates</a>
       <a href="#budget">Budget</a>
       <a href="#quests">Side quests</a>
@@ -300,12 +303,12 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 </div>
 
 <main>
-<section id="v-reqs">
+<section id="v-board">
   <h2>Welcome adventurer</h2>
   <div class="rq">
     <div>
-      <h3>Quest requirements</h3>
-      <ul class="ql" id="reqlist"></ul>
+      <h3>Quest board</h3>
+      <ul class="ql" id="board"></ul>
     </div>
     <div>
       <h3>Skill points</h3>
@@ -416,7 +419,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const COLS=['#ff6a2b','#1f7fc4','#2e9e5b','#9b51e0','#e0a800','#e04f8a','#14a3a3','#8a5a2b'];
-const S={reqs:{},skills:{},riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
+const S={board:{},riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
 const PH={"bridge": ["Golden Gate Bridge", "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_(San_Francisco).jpg"], "pigeon": ["Pigeon Point Lighthouse", "https://commons.wikimedia.org/wiki/File:Pigeon_Point_Lighthouse_(2016).jpg"], "santacruz": ["Santa Cruz", "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Main_Beach_and_Bordwalk.jpg"], "monterey": ["Lone Cypress, 17-Mile Drive", "https://commons.wikimedia.org/wiki/File:Lone_Cypress_17-Mile_Drive_2013.jpg"], "bixby": ["Bixby Bridge, Big Sur", "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge,_California,_USA_-_May_2013.jpg"], "seals": ["Elephant seals, Piedras Blancas", "https://commons.wikimedia.org/wiki/File:Piedras_Blancas_Elephant_Seal_rookery,_Jan._2013.jpg"], "hearst": ["Hearst Castle", "https://commons.wikimedia.org/wiki/File:Hearst_Castle.jpg"], "pismo": ["Oceano Dunes", "https://commons.wikimedia.org/wiki/File:Sand_dunes_-_Oceano_CA.jpg"], "solvang": ["Solvang", "https://commons.wikimedia.org/wiki/File:Solvang_California_Windmill.jpg"], "sb": ["Stearns Wharf, Santa Barbara", "https://commons.wikimedia.org/wiki/File:Stearns_Wharf_-_Santa_Barbara,_California.jpg"], "ojai": ["Topa Topa, Ojai", "https://commons.wikimedia.org/wiki/File:The_Pink_Moment_on_Topa_Topa_from_Upper_Ojai.jpg"], "malibu": ["Point Dume, Malibu", "https://commons.wikimedia.org/wiki/File:Point_Dume,_Malibu_(Unsplash).jpg"], "smpier": ["Santa Monica Pier", "https://commons.wikimedia.org/wiki/File:Santa_Monica_Pier_from_Santa_Monica_State_Beach_02.jpg"], "ptreyes": ["Point Reyes Lighthouse", "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_in_December_2019.jpg"], "jenner": ["Jenner", "https://commons.wikimedia.org/wiki/File:Jenner_California_4000.jpg"], "mendo": ["Mendocino", "https://commons.wikimedia.org/wiki/File:Headlands_-_Mendocino,_California_-_DSC01732.JPG"], "hendy": ["Anderson Valley redwoods", "https://commons.wikimedia.org/wiki/File:Redwoods_in_CA.jpg"], "bigbasin": ["Big Basin redwoods", "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_4.jpg"], "dana": ["Dana Point", "https://commons.wikimedia.org/wiki/File:Dana_Point_Harbor_From_Harbor_Point_Conservation_Park.jpg"], "palomar": ["Palomar Mountain", "https://commons.wikimedia.org/wiki/File:Palomar_Mountain,_California1.jpg"], "julian": ["Julian", "https://commons.wikimedia.org/wiki/File:Julian_Californien.JPG"], "sd": ["San Diego", "https://commons.wikimedia.org/wiki/File:Skyline_of_San_Diego.jpg"], "pinnacles": ["Pinnacles", "https://commons.wikimedia.org/wiki/File:Pinnacles_National_Park.jpg"], "bigsur": ["Kirk Creek, Big Sur", "https://commons.wikimedia.org/wiki/File:Big_Sur,_United_States_(Unsplash_9u9UuG3I5II).jpg"], "paso": ["Paso Robles", "https://commons.wikimedia.org/wiki/File:Justin_Vineyards_in_Paso_Robles_AVA.jpg"], "carrizo": ["Carrizo Plain", "https://commons.wikimedia.org/wiki/File:Superbloom_at_Carrizo_2017.jpg"], "mulholland": ["Mulholland Highway", "https://commons.wikimedia.org/wiki/File:Mulholland_Highway.jpg"], "tomales": ["Tomales Bay", "https://commons.wikimedia.org/wiki/File:Tomales_Bay,_January_2013.jpg"]};
 
 /* ---------- hero ---------- */
@@ -433,28 +436,30 @@ function auto(){clearInterval(ht);if(!reduce)ht=setInterval(()=>show(hi+1),6000)
 $('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b){show(+b.dataset.i);auto()}};
 show(0);auto();
 
-/* ---------- quest requirements ---------- */
-const REQS=[['license','Get motorcycle license'],['date','Departure date'],['money','Raise money']];
+/* ---------- quest board ---------- */
+const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineering',2],['plants','Memorize 10 plants','nature',1],['birds','Memorize 10 birds','nature',1],
+  ['trail','Watch a video on safe trail riding','speed',2],['vlog','Watch a travel vlog','charisma',1],['spots','Find 3 local spots to go to','charisma',1],
+  ['coat','Get a riding coat','constitution',3],['gloves','Get riding gloves','constitution',1],['helmet','Get a helmet','constitution',2],
+  ['walkie','Wire a walkie-talkie into your helmet','engineering',1],['recipe','Learn 1 camp recipe','cooking',1]];
 const SK=[['speed','Speed'],['nature','Nature'],['charisma','Charisma'],['engineering','Engineering'],['constitution','Constitution'],['cooking','Cooking']];
+const SKN=Object.fromEntries(SK);
 const HEROES=['jbiker','abiker','pbiker'];
-function renderReqs(){$('reqlist').innerHTML=REQS.map(([k,t])=>`<li class="${S.reqs[k]?'done':''}"><input type="checkbox" data-r="${k}" ${S.reqs[k]?'checked':''} ${S.ro?'disabled':''} aria-label="${t}"><span class="t">${t}</span><small class="num">${k==='money'?money(S.raised||0)+' / '+money(S.goal||10000):''}</small></li>`).join('')}
-$('reqlist').onchange=e=>{const k=e.target.dataset.r;if(!k||!S.db)return;S.reqs={...S.reqs,[k]:e.target.checked};renderReqs();S.db.doc('reqs/state').set({license:!!S.reqs.license,date:!!S.reqs.date,money:!!S.reqs.money}).catch(()=>{})};
-function renderSkills(){const me=window.tripUser||null;$('sheets').innerHTML=HEROES.map(h=>{const v=S.skills[h]||{};const used=SK.reduce((a,[k])=>a+(+v[k]||0),0);const ed=!S.ro&&(!me||me===h);
-  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${10-used} left</span></div>${SK.map(([k,l])=>{const n=+v[k]||0;return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<button type="button" data-h="${h}" data-k="${k}" data-i="${i}" class="${i<=n?'on':''}" ${ed?'':'disabled'} aria-label="${l} ${i}"></button>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
-$('sheets').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||!S.db)return;const h=b.dataset.h,k=b.dataset.k,i=+b.dataset.i;
-  const v=Object.fromEntries(SK.map(([x])=>[x,+(S.skills[h]||{})[x]||0]));const nv=v[k]===i?i-1:i;
-  if(SK.reduce((a,[x])=>a+(x===k?nv:v[x]),0)>10)return;v[k]=nv;S.skills={...S.skills,[h]:v};renderSkills();S.db.doc('skills/'+h).set(v).catch(()=>{})};
-renderReqs();renderSkills();
+const has=(h,id)=>(S.board[h]||[]).includes(id);
+function renderBoard(){const me=window.tripUser||null;$('board').innerHTML=BOARD.map(([id,t,k,n])=>`<li class="${HEROES.every(h=>has(h,id))?'done':''}"><span class="t">${t}<small>+${n} ${SKN[k]}</small></span><span class="who">${HEROES.map(h=>`<label><input type="checkbox" data-h="${h}" data-q="${id}" ${has(h,id)?'checked':''} ${S.ro||(me&&me!==h)?'disabled':''}>${h}</label>`).join('')}</span></li>`).join('')}
+$('board').onchange=e=>{const h=e.target.dataset.h,id=e.target.dataset.q;if(!h||!S.db)return;const q=(S.board[h]||[]).filter(x=>x!==id).concat(e.target.checked?[id]:[]);S.board={...S.board,[h]:q};renderBoard();renderSkills();S.db.doc('board/'+h).set({q}).catch(()=>{})};
+function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{if(has(h,id))v[k]=(v[k]||0)+n});const tot=Object.values(v).reduce((a,b)=>a+b,0);
+  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${tot} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
+renderBoard();renderSkills();
 
 /* ---------- tabs ---------- */
-const VIEWS=['reqs','dates','budget','quests','routes'];
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'reqs';
+const VIEWS=['board','dates','budget','quests','routes'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'board';
   VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
 addEventListener('hashchange',()=>{route();const y=document.querySelector('main').offsetTop-document.querySelector('header.top').offsetHeight;if(scrollY>y)scrollTo(0,y)});
 
 /* ---------- progress ---------- */
-function renderGoal(){renderReqs();const g=S.goal||10000,r=S.raised||0;
+function renderGoal(){const g=S.goal||10000,r=S.raised||0;
   $('raised').textContent=money(r);$('goal').textContent='of '+money(g);$('fill').style.width=Math.min(100,r/g*100)+'%';renderBudget()}
 
 /* two-tap delete */
@@ -696,7 +701,7 @@ $('msvg').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g){pi
 
 /* ---------- data ---------- */
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function setRO(v){S.ro=v;document.body.classList.toggle('ro',v);renderQuests();renderReqs();renderSkills()}
+function setRO(v){S.ro=v;document.body.classList.toggle('ro',v);renderQuests();renderBoard();renderSkills()}
 async function put(path,data){if(!S.db||S.ro)return;try{await S.db.doc(path).set(data)}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='not_granted'))setRO(true)}}
 async function del(path){if(!S.db||S.ro)return;try{await S.db.doc(path).delete()}catch(e){}}
 function sub(c,fn){S.db.collection(c).onSnapshot(s=>fn(s.docs.map(d=>({id:d.id,...d.data()}))),()=>{})}
@@ -706,8 +711,7 @@ async function connect(){
   S.db=db;
   sub('riders',rows=>{S.riders=rows.map(r=>pending[r.id]?(S.riders.find(x=>x.id===r.id)||r):r);renderRiders();renderCal()});
   sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
-  sub('skills',rows=>{S.skills=Object.fromEntries(rows.map(r=>[r.id,r]));renderSkills()});
-  db.doc('reqs/state').onSnapshot(s=>{S.reqs=s.exists?s.data():{};renderReqs()},()=>{});
+  sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.q||[]]));renderBoard();renderSkills()});
   sub('quests',rows=>{S.quests=rows;if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
   db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
   db.doc('meta/prices').onSnapshot(s=>{if(!s.exists)return;const d=s.data();
