@@ -442,6 +442,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   </div>
 </section>
 </main>
+<dialog class="qd" id="qleave"><form method="dialog" style="padding:24px;display:grid;gap:14px"><b>You will fail this challenge if you leave now...</b><div class="row" style="justify-content:flex-end"><button class="btn" value="leave">Leave</button><button class="btn pri" value="stay">Stay</button></div></form></dialog>
 <dialog class="qd" id="qconf"><form id="qcform" style="padding:24px;display:grid;gap:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b id="qct"></b><b id="qtm" class="num" style="color:var(--gold)"></b></div><small id="qcr" class="num" style="color:var(--gold)"></small><div id="qcf"></div><p id="qce"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn pri" value="yes" id="qcok">Confirm</button></div></form></dialog>
 <dialog class="qd" id="qd"><button class="x qx" data-close aria-label="Close">✕</button><div class="qg" id="qg"><img id="qdimg" alt=""><button class="gp" id="gprev" aria-label="Previous">‹</button><button class="gn" id="gnext" aria-label="Next">›</button><div class="gd" id="gdots"></div><a class="gc" id="gcr" target="_blank" rel="noopener"></a></div><div class="qdb"><h3 id="qdt"></h3><small id="qdw"></small><p id="qds"></p><div class="mm" id="qdmap"><svg id="qdsvg" preserveAspectRatio="xMidYMid meet"></svg><span id="qdrt"></span></div><div class="row"><a id="qdsrc" target="_blank" rel="noopener">Source</a><button class="btn pri edit" id="qdadd" style="margin-left:auto">Add</button></div></div></dialog>
 
@@ -488,7 +489,9 @@ function saveBoard(me){S.db.doc('board/'+me).set({c:S.board[me]||{},l:S.lock[me]
 const TEST={birds:['name',10,'Aves',90],plants:['name',10,'Plantae',90],engine:['text',1,'Engine fact',30],vlog:['text',1,'Social custom',30],spots:['spot',3,'',60]};
 let tmr=null,left=0,checking=false;
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-function lockOut(msg){clearInterval(tmr);$('qcf').querySelectorAll('input').forEach(i=>i.disabled=true);$('qcok').hidden=true;$('qce').textContent=msg}
+let live=false;
+function failQuest(id){const me=ME();live=false;S.lock={...S.lock,[me]:{...(S.lock[me]||{}),[id]:S.raised||0}};saveBoard(me)}
+function lockOut(msg){clearInterval(tmr);live=false;$('qcf').querySelectorAll('input').forEach(i=>i.disabled=true);$('qcok').hidden=true;$('qce').textContent=msg}
 let pend=null;
 $('board').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const id=b.dataset.q,d=+b.dataset.d;if(d<0)return bump(id,d);
   const [,t,k,n]=BOARD.find(x=>x[0]===id),T=TEST[id];pend=id;
@@ -499,7 +502,7 @@ $('board').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;c
   $('qconf').showModal();
   if(T&&L!==undefined&&(S.raised||0)<L+5){lockOut('Insert 5 dollars to try again');return}
   if(T){left=T[3];checking=false;$('qtm').textContent=mmss(left);tmr=setInterval(()=>{if(checking)return;left--;$('qtm').textContent=mmss(Math.max(0,left));
-    if(left<=0){S.lock={...S.lock,[me]:{...(S.lock[me]||{}),[id]:S.raised||0}};saveBoard(me);lockOut('Insert 5 dollars to try again')}},1000)}
+    if(left<=0){failQuest(id);lockOut('Insert 5 dollars to try again')}},1000);live=true}
   $('qcf').querySelector('input')?.focus()};
 const norm=x=>String(x||'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
 async function taxonId(q,tax){const r=await (await fetch('https://api.inaturalist.org/v1/taxa/autocomplete?per_page=30&q='+encodeURIComponent(q))).json();const n=norm(q);
@@ -515,14 +518,16 @@ async function addSpots(vals){if(new Set(vals.map(v=>v.toLowerCase())).size<vals
     const q={title:v,where:a.city||a.town||a.village||a.hamlet||a.county||'',link:'',done:false,at:Date.now(),lo:+g.lon,la:+g.lat},qid=uid();
     S.quests.push({id:qid,...q});put('quests/'+qid,q)}
   renderQuests();drawMap();return null}
-$('qcform').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value!=='yes'||!pend){$('qconf').close();return}
+$('qcform').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value!=='yes'||!pend){if(live)$('qleave').showModal();else $('qconf').close();return}
   const id=pend,T=TEST[id],vals=[...$('qcf').querySelectorAll('input')].map(i=>i.value.trim());
   if(T){$('qcok').disabled=true;$('qce').textContent='';checking=true;
     const err=T[0]==='name'?await checkNames(vals,T[2]):T[0]==='spot'?await addSpots(vals):checkText(vals[0]);
     checking=false;$('qcok').disabled=false;if(err){$('qce').textContent=err;return}
-    clearInterval(tmr);const me=ME(),l={...(S.lock[me]||{})};delete l[id];S.lock={...S.lock,[me]:l}}
+    clearInterval(tmr);live=false;const me=ME(),l={...(S.lock[me]||{})};delete l[id];S.lock={...S.lock,[me]:l}}
   bump(id,1);$('qconf').close()});
-$('qconf').onclose=()=>{pend=null;clearInterval(tmr)};
+$('qconf').onclose=()=>{pend=null;clearInterval(tmr);live=false};
+$('qconf').addEventListener('cancel',e=>{if(live){e.preventDefault();$('qleave').showModal()}});
+$('qleave').onclose=()=>{if($('qleave').returnValue==='leave'&&live&&pend){failQuest(pend);$('qconf').close()}$('qleave').returnValue=''};
 function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{v[k]=(v[k]||0)+n*cnt(h,id)});const tot=Object.values(v).reduce((a,b)=>a+b,0);
   return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${fr(tot)} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
