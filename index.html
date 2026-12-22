@@ -276,6 +276,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 @media(max-width:600px){#board li{grid-template-columns:1fr}}
 .pips i{width:26px;height:26px;border:2px solid var(--line);display:block}
 .pips i.on{background:var(--gold);border-color:var(--gold)}
+.pips i.half{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%);border-color:var(--gold)}
 </style>
 </head>
 <body class="locked">
@@ -441,8 +442,8 @@ $('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b){show(+b.dataset
 show(0);auto();
 
 /* ---------- quest board ---------- */
-const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineering',1,1],['plants','Memorize 10 plants','nature',1,1],['birds','Memorize 10 birds','nature',1,1],
-  ['trail','Watch a video on safe trail riding','speed',1,1],['vlog','Watch a travel vlog','charisma',1,1],['spots','Find 3 local spots to go to','charisma',1,1],
+const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineering',.5,1],['plants','Memorize 10 plants','nature',1,1],['birds','Memorize 10 birds','nature',1,1],
+  ['trail','Watch a video on safe trail riding','speed',.5,1],['vlog','Watch a travel vlog','charisma',1,1],['spots','Find 3 local spots to go to','charisma',1,1],
   ['coat','Get a riding coat','constitution',3,0],['gloves','Get riding gloves','constitution',1,0],['helmet','Get a helmet','constitution',2,0],
   ['walkie','Wire a walkie-talkie into your helmet','engineering',1,0],['recipe','Learn 1 camp recipe','cooking',1,1]];
 const SK=[['speed','Speed'],['nature','Nature'],['charisma','Charisma'],['engineering','Engineering'],['constitution','Constitution'],['cooking','Cooking']];
@@ -457,7 +458,7 @@ $('board').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;c
   const [,t,k,n]=BOARD.find(x=>x[0]===id);pend=id;$('qct').textContent=`${t}?`;$('qcr').textContent=`+${n} ${SKN[k]}`;$('qconf').showModal()};
 $('qconf').onclose=()=>{if($('qconf').returnValue==='yes'&&pend)bump(pend,1);pend=null};
 function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{v[k]=(v[k]||0)+n*cnt(h,id)});const tot=Object.values(v).reduce((a,b)=>a+b,0);
-  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${tot} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
+  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${tot} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
 
 /* ---------- tabs ---------- */
