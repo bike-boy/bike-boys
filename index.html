@@ -484,7 +484,7 @@ const ME=()=>window.tripUser||null;
 function renderBoard(){const me=ME();const off=!me||S.ro;$('board').innerHTML=BOARD.map(([id,t,k,n,r])=>{const c=me?cnt(me,id):0;return `<li class="${c?'done':''}"><span class="t">${t}<small>+${fr(n)} ${SKN[k]}</small></span><span class="qc">${r?`${c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button>`:''}<b class="num">${c}</b><button class="btn pri" data-q="${id}" data-d="1" aria-label="Add" ${off?'disabled':''}>+</button>`:c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button><b>✓</b>`:`<button class="btn pri" data-q="${id}" data-d="1" ${off?'disabled':''}>Done</button>`}</span></li>`}).join('')}
 function bump(id,d){const me=ME();if(!me||!S.db)return;const c={...(S.board[me]||{})};c[id]=Math.max(0,(+c[id]||0)+d);if(!c[id])delete c[id];S.board={...S.board,[me]:c};renderBoard();renderSkills();saveBoard(me)}
 function saveBoard(me){S.db.doc('board/'+me).set({c:S.board[me]||{},l:S.lock[me]||{}}).catch(()=>{})}
-const TEST={birds:['name',10,'Aves',120],plants:['name',10,'Plantae',120],engine:['text',1,'Engine fact',60],vlog:['text',1,'Social custom',60],spots:['spot',3,'',90]};
+const TEST={birds:['name',10,'Aves',90],plants:['name',10,'Plantae',90],engine:['text',1,'Engine fact',30],vlog:['text',1,'Social custom',30],spots:['spot',3,'',60]};
 let tmr=null,left=0,checking=false;
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function lockOut(msg){clearInterval(tmr);$('qcf').querySelectorAll('input').forEach(i=>i.disabled=true);$('qcok').hidden=true;$('qce').textContent=msg}
