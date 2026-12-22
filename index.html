@@ -472,7 +472,7 @@ $('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b){show(+b.dataset
 show(0);auto();
 
 /* ---------- quest board ---------- */
-const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineering',.5,1],['plants','Memorize 10 plants','nature',1,1],['birds','Memorize 10 birds','nature',1,1],
+const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineering',.5,1],['plants','Memorize 10 plants','nature',1,1],['birds','Memorize 10 birds','nature',1,1],['animals','Name 10 animals','nature',1,1],
   ['trail','Watch a video on safe trail riding','speed',.5,1],['vlog','Watch a travel vlog','charisma',1,1],['spots','Find 3 local spots to go to','charisma',1,1],
   ['coat','Get a riding coat','constitution',3,0],['gloves','Get riding gloves','constitution',1,0],['helmet','Get a helmet','constitution',2,0],
   ['walkie','Wire a walkie-talkie into your helmet','engineering',1,0],['recipe','Learn 1 camp recipe','cooking',1,1]];
@@ -486,7 +486,8 @@ function renderBoard(){const me=ME();const off=!me||S.ro;$('board').innerHTML=BO
 function bump(id,d){const me=ME();if(!me||!S.db)return;const c={...(S.board[me]||{})};c[id]=Math.max(0,(+c[id]||0)+d);if(!c[id])delete c[id];S.board={...S.board,[me]:c};renderBoard();renderSkills();saveBoard(me)}
 function fixLocks(){const me=ME();if(!me||!S.rl||!S.db)return;const l=S.lock[me]||{},n={};let ch=false;for(const k in l){n[k]=Math.min(l[k],S.raised||0);if(n[k]!==l[k])ch=true}if(ch){S.lock={...S.lock,[me]:n};saveBoard(me)}}
 function saveBoard(me){S.db.doc('board/'+me).set({c:S.board[me]||{},l:S.lock[me]||{}}).catch(()=>{})}
-const TEST={birds:['name',10,'Aves',90],plants:['name',10,'Plantae',90],engine:['text',1,'Engine fact',30],vlog:['text',1,'Social custom',30],spots:['spot',3,'',60]};
+const ANIM=['Animalia','Mammalia','Aves','Reptilia','Amphibia','Actinopterygii','Mollusca','Arachnida','Insecta'];
+const TEST={birds:['name',10,['Aves'],90],plants:['name',10,['Plantae'],90],animals:['name',10,ANIM,90],engine:['text',1,'Engine fact',30],vlog:['text',1,'Social custom',30],spots:['spot',3,'',60]};
 let tmr=null,left=0,checking=false;
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 let live=false;
@@ -506,8 +507,10 @@ $('board').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;c
   $('qcf').querySelector('input')?.focus()};
 const norm=x=>String(x||'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
 async function taxonId(q,tax){const r=await (await fetch('https://api.inaturalist.org/v1/taxa/autocomplete?per_page=30&q='+encodeURIComponent(q))).json();const n=norm(q);
-  const t=(r.results||[]).find(t=>t.iconic_taxon_name===tax&&[t.matched_term,t.preferred_common_name,t.name].some(x=>{const m=norm(x);return m&&(m===n||m===n+'s'||m+'s'===n||m.endsWith(' '+n))}));return t?t.id:null}
-async function checkNames(vals,tax){let ids;try{ids=await Promise.all(vals.map(v=>taxonId(v,tax)))}catch(e){return 'Couldn’t check right now'}
+  const c=(r.results||[]).filter(t=>tax.includes(t.iconic_taxon_name)&&t.rank_level<=10&&[t.matched_term,t.preferred_common_name,t.name].some(x=>{const m=norm(x);return m&&(m===n||m===n+'s'||m+'s'===n||m.endsWith(' '+n))})).slice(0,5);
+  for(const t of c){const o=await (await fetch('https://api.inaturalist.org/v1/observations?per_page=0&verifiable=true&quality_grade=research&place_id=14,10,46&taxon_id='+t.id)).json();if(o.total_results>0)return t.id}
+  return null}
+async function checkNames(vals,tax){const ids=[];try{for(const v of vals)ids.push(await taxonId(v,tax))}catch(e){return 'Couldn’t check right now'}
   const bad=vals.filter((v,i)=>!ids[i]);if(bad.length)return 'Not found: '+bad.join(', ');
   const seen=new Set,dup=vals.filter((v,i)=>seen.has(ids[i])||!seen.add(ids[i]));if(dup.length)return 'Repeated: '+dup.join(', ');return null}
 const checkText=v=>v.split(/\s+/).filter(Boolean).length>=3?null:'Too short';
