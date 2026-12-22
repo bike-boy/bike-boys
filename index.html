@@ -448,17 +448,18 @@ const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineerin
   ['walkie','Wire a walkie-talkie into your helmet','engineering',1,0],['recipe','Learn 1 camp recipe','cooking',1,1]];
 const SK=[['speed','Speed'],['nature','Nature'],['charisma','Charisma'],['engineering','Engineering'],['constitution','Constitution'],['cooking','Cooking']];
 const SKN=Object.fromEntries(SK);
+const fr=n=>{const w=Math.floor(n);return n-w?(w?w+' ':'')+'1/2':String(w)};
 const HEROES=['jbiker','abiker','pbiker'];
 const cnt=(h,id)=>+(S.board[h]||{})[id]||0;
 const ME=()=>window.tripUser||null;
-function renderBoard(){const me=ME();const off=!me||S.ro;$('board').innerHTML=BOARD.map(([id,t,k,n,r])=>{const c=me?cnt(me,id):0;return `<li class="${c?'done':''}"><span class="t">${t}<small>+${n} ${SKN[k]}</small></span><span class="qc">${r?`${c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button>`:''}<b class="num">${c}</b><button class="btn pri" data-q="${id}" data-d="1" aria-label="Add" ${off?'disabled':''}>+</button>`:c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button><b>✓</b>`:`<button class="btn pri" data-q="${id}" data-d="1" ${off?'disabled':''}>Done</button>`}</span></li>`}).join('')}
+function renderBoard(){const me=ME();const off=!me||S.ro;$('board').innerHTML=BOARD.map(([id,t,k,n,r])=>{const c=me?cnt(me,id):0;return `<li class="${c?'done':''}"><span class="t">${t}<small>+${fr(n)} ${SKN[k]}</small></span><span class="qc">${r?`${c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button>`:''}<b class="num">${c}</b><button class="btn pri" data-q="${id}" data-d="1" aria-label="Add" ${off?'disabled':''}>+</button>`:c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button><b>✓</b>`:`<button class="btn pri" data-q="${id}" data-d="1" ${off?'disabled':''}>Done</button>`}</span></li>`}).join('')}
 function bump(id,d){const me=ME();if(!me||!S.db)return;const c={...(S.board[me]||{})};c[id]=Math.max(0,(+c[id]||0)+d);if(!c[id])delete c[id];S.board={...S.board,[me]:c};renderBoard();renderSkills();S.db.doc('board/'+me).set({c}).catch(()=>{})}
 let pend=null;
 $('board').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const id=b.dataset.q,d=+b.dataset.d;if(d<0)return bump(id,d);
-  const [,t,k,n]=BOARD.find(x=>x[0]===id);pend=id;$('qct').textContent=`${t}?`;$('qcr').textContent=`+${n} ${SKN[k]}`;$('qconf').showModal()};
+  const [,t,k,n]=BOARD.find(x=>x[0]===id);pend=id;$('qct').textContent=`${t}?`;$('qcr').textContent=`+${fr(n)} ${SKN[k]}`;$('qconf').showModal()};
 $('qconf').onclose=()=>{if($('qconf').returnValue==='yes'&&pend)bump(pend,1);pend=null};
 function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{v[k]=(v[k]||0)+n*cnt(h,id)});const tot=Object.values(v).reduce((a,b)=>a+b,0);
-  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${tot} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
+  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${fr(tot)} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
 
 /* ---------- tabs ---------- */
