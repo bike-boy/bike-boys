@@ -293,7 +293,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
       <a href="#dates">Dates</a>
       <a href="#budget">Budget</a>
       <a href="#quests">Side quests</a>
-      <a href="#npcs">NPCs</a>
+      <a href="#pcs">PCs</a>
       <a href="#routes">Routes</a>
     </nav>
   </div>
@@ -398,8 +398,8 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   <div id="ideas"></div>
 </section>
 
-<section id="v-npcs" hidden>
-  <h2>NPCs</h2>
+<section id="v-pcs" hidden>
+  <h2>PCs</h2>
   <form class="nf edit" id="nform">
     <input class="fld" id="nname" placeholder="Name" autocomplete="off" maxlength="60" required>
     <input class="fld" id="nwhere" placeholder="Where" autocomplete="off" maxlength="80">
@@ -486,7 +486,7 @@ $('nform').addEventListener('submit',e=>{e.preventDefault();const name=$('nname'
   S.npcs.push({id,...n});renderNPCs();put('npcs/'+id,n);$('nform').reset();$('nname').focus()});
 
 /* ---------- tabs ---------- */
-const VIEWS=['board','dates','budget','quests','npcs','routes'];
+const VIEWS=['board','dates','budget','quests','pcs','routes'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'board';
   VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
