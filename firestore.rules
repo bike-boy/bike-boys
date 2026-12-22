@@ -21,8 +21,8 @@ service cloud.firestore {
     match /board/{id} {
       allow read: if rider();
       allow write: if rider() && request.auth.token.email == id + '@bike-boys.github.io'
-        && request.resource.data.keys().hasOnly(['q'])
-        && request.resource.data.q is list && request.resource.data.q.size() <= 20;
+        && request.resource.data.keys().hasOnly(['c'])
+        && request.resource.data.c is map && request.resource.data.c.size() <= 20;
     }
     match /{other=**} {
       allow read, write: if false;

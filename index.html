@@ -267,9 +267,11 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 .st{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;margin:6px 0}
 .pips{display:flex;gap:6px}
 #board li{grid-template-columns:minmax(0,1fr) auto}
+#board li.done{border-color:var(--gold)}
+#board li.done .t{text-decoration:none;opacity:1}
+.qc{display:flex;align-items:center;gap:10px}
+.qc b{min-width:32px;text-align:right;color:var(--gold)}
 #board .t small{font-weight:400;color:var(--gold)}
-.who{display:flex;gap:14px;flex-wrap:wrap}
-.who label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
 @media(max-width:600px){#board li{grid-template-columns:1fr}}
 .pips i{width:26px;height:26px;border:2px solid var(--line);display:block}
 .pips i.on{background:var(--gold);border-color:var(--gold)}
@@ -444,10 +446,11 @@ const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineerin
 const SK=[['speed','Speed'],['nature','Nature'],['charisma','Charisma'],['engineering','Engineering'],['constitution','Constitution'],['cooking','Cooking']];
 const SKN=Object.fromEntries(SK);
 const HEROES=['jbiker','abiker','pbiker'];
-const has=(h,id)=>(S.board[h]||[]).includes(id);
-function renderBoard(){const me=window.tripUser||null;$('board').innerHTML=BOARD.map(([id,t,k,n])=>`<li class="${HEROES.every(h=>has(h,id))?'done':''}"><span class="t">${t}<small>+${n} ${SKN[k]}</small></span><span class="who">${HEROES.map(h=>`<label><input type="checkbox" data-h="${h}" data-q="${id}" ${has(h,id)?'checked':''} ${S.ro||(me&&me!==h)?'disabled':''}>${h}</label>`).join('')}</span></li>`).join('')}
-$('board').onchange=e=>{const h=e.target.dataset.h,id=e.target.dataset.q;if(!h||!S.db)return;const q=(S.board[h]||[]).filter(x=>x!==id).concat(e.target.checked?[id]:[]);S.board={...S.board,[h]:q};renderBoard();renderSkills();S.db.doc('board/'+h).set({q}).catch(()=>{})};
-function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{if(has(h,id))v[k]=(v[k]||0)+n});const tot=Object.values(v).reduce((a,b)=>a+b,0);
+const cnt=(h,id)=>+(S.board[h]||{})[id]||0;
+const ME=()=>window.tripUser||null;
+function renderBoard(){const me=ME();$('board').innerHTML=BOARD.map(([id,t,k,n])=>{const c=me?cnt(me,id):0;return `<li class="${c?'done':''}"><span class="t">${t}<small>+${n} ${SKN[k]}</small></span><span class="qc">${c?`<b class="num">×${c}</b><button class="btn" data-q="${id}" data-d="-1" aria-label="Undo">−</button>`:''}<button class="btn pri" data-q="${id}" data-d="1" ${me&&!S.ro?'':'disabled'}>Done</button></span></li>`}).join('')}
+$('board').onclick=e=>{const b=e.target.closest('button[data-q]');const me=ME();if(!b||!me||!S.db)return;const id=b.dataset.q;const c={...(S.board[me]||{})};c[id]=Math.max(0,(+c[id]||0)+ +b.dataset.d);if(!c[id])delete c[id];S.board={...S.board,[me]:c};renderBoard();renderSkills();S.db.doc('board/'+me).set({c}).catch(()=>{})};
+function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{v[k]=(v[k]||0)+n*cnt(h,id)});const tot=Object.values(v).reduce((a,b)=>a+b,0);
   return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${tot} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
 
@@ -711,7 +714,7 @@ async function connect(){
   S.db=db;
   sub('riders',rows=>{S.riders=rows.map(r=>pending[r.id]?(S.riders.find(x=>x.id===r.id)||r):r);renderRiders();renderCal()});
   sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
-  sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.q||[]]));renderBoard();renderSkills()});
+  sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.c||{}]));renderBoard();renderSkills()});
   sub('quests',rows=>{S.quests=rows;if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
   db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
   db.doc('meta/prices').onSnapshot(s=>{if(!s.exists)return;const d=s.data();
