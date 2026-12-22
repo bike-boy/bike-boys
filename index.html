@@ -281,6 +281,12 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 #board .t small{display:block;margin-top:6px;font-weight:600;color:#cb4b16}
 #board .qc{justify-content:flex-end}
 #board .qc b{color:#073642}
+#qcf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#qcf.one{grid-template-columns:1fr}
+#qcf:empty{display:none}
+#qce{margin:0;color:var(--poppy)}
+#qce:empty{display:none}
+.qpin{cursor:pointer}
 @media(max-width:600px){#board{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:14px}#board li{padding:24px 10px 10px}#board .qc{gap:6px}#board .qc .btn[aria-label]{min-width:36px}}
 .qc{display:flex;align-items:center;gap:10px}
 .qc b{min-width:32px;text-align:right;color:var(--gold)}
@@ -436,7 +442,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   </div>
 </section>
 </main>
-<dialog class="qd" id="qconf"><form method="dialog" style="padding:24px;display:grid;gap:14px"><b id="qct"></b><small id="qcr" class="num" style="color:var(--gold)"></small><div class="row" style="justify-content:flex-end"><button class="btn" value="no">Cancel</button><button class="btn pri" value="yes">Confirm</button></div></form></dialog>
+<dialog class="qd" id="qconf"><form id="qcform" style="padding:24px;display:grid;gap:14px"><b id="qct"></b><small id="qcr" class="num" style="color:var(--gold)"></small><div id="qcf"></div><p id="qce"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn pri" value="yes" id="qcok">Confirm</button></div></form></dialog>
 <dialog class="qd" id="qd"><button class="x qx" data-close aria-label="Close">✕</button><div class="qg" id="qg"><img id="qdimg" alt=""><button class="gp" id="gprev" aria-label="Previous">‹</button><button class="gn" id="gnext" aria-label="Next">›</button><div class="gd" id="gdots"></div><a class="gc" id="gcr" target="_blank" rel="noopener"></a></div><div class="qdb"><h3 id="qdt"></h3><small id="qdw"></small><p id="qds"></p><div class="mm" id="qdmap"><svg id="qdsvg" preserveAspectRatio="xMidYMid meet"></svg><span id="qdrt"></span></div><div class="row"><a id="qdsrc" target="_blank" rel="noopener">Source</a><button class="btn pri edit" id="qdadd" style="margin-left:auto">Add</button></div></div></dialog>
 
 <script>
@@ -477,10 +483,35 @@ const cnt=(h,id)=>+(S.board[h]||{})[id]||0;
 const ME=()=>window.tripUser||null;
 function renderBoard(){const me=ME();const off=!me||S.ro;$('board').innerHTML=BOARD.map(([id,t,k,n,r])=>{const c=me?cnt(me,id):0;return `<li class="${c?'done':''}"><span class="t">${t}<small>+${fr(n)} ${SKN[k]}</small></span><span class="qc">${r?`${c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button>`:''}<b class="num">${c}</b><button class="btn pri" data-q="${id}" data-d="1" aria-label="Add" ${off?'disabled':''}>+</button>`:c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button><b>✓</b>`:`<button class="btn pri" data-q="${id}" data-d="1" ${off?'disabled':''}>Done</button>`}</span></li>`}).join('')}
 function bump(id,d){const me=ME();if(!me||!S.db)return;const c={...(S.board[me]||{})};c[id]=Math.max(0,(+c[id]||0)+d);if(!c[id])delete c[id];S.board={...S.board,[me]:c};renderBoard();renderSkills();S.db.doc('board/'+me).set({c}).catch(()=>{})}
+const TEST={birds:['name',10,'Aves'],plants:['name',10,'Plantae'],engine:['text',1,'Engine fact'],vlog:['text',1,'Social custom'],spots:['spot',3]};
 let pend=null;
 $('board').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;const id=b.dataset.q,d=+b.dataset.d;if(d<0)return bump(id,d);
-  const [,t,k,n]=BOARD.find(x=>x[0]===id);pend=id;$('qct').textContent=`${t}?`;$('qcr').textContent=`+${fr(n)} ${SKN[k]}`;$('qconf').showModal()};
-$('qconf').onclose=()=>{if($('qconf').returnValue==='yes'&&pend)bump(pend,1);pend=null};
+  const [,t,k,n]=BOARD.find(x=>x[0]===id),T=TEST[id];pend=id;
+  $('qct').textContent=T?t:`${t}?`;$('qcr').textContent=`+${fr(n)} ${SKN[k]}`;$('qce').textContent='';$('qcok').disabled=false;
+  $('qcf').className=T&&T[1]>1?'':'one';
+  $('qcf').innerHTML=T?Array.from({length:T[1]},(_,i)=>`<input class="fld" autocomplete="off" required placeholder="${T[0]==='text'?T[2]:i+1}">`).join(''):'';
+  $('qconf').showModal();$('qcf').querySelector('input')?.focus()};
+const norm=x=>String(x||'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+async function taxonId(q,tax){const r=await (await fetch('https://api.inaturalist.org/v1/taxa/autocomplete?per_page=30&q='+encodeURIComponent(q))).json();const n=norm(q);
+  const t=(r.results||[]).find(t=>t.iconic_taxon_name===tax&&[t.matched_term,t.preferred_common_name,t.name].some(x=>{const m=norm(x);return m&&(m===n||m===n+'s'||m+'s'===n||m.endsWith(' '+n))}));return t?t.id:null}
+async function checkNames(vals,tax){let ids;try{ids=await Promise.all(vals.map(v=>taxonId(v,tax)))}catch(e){return 'Couldn’t check right now'}
+  const bad=vals.filter((v,i)=>!ids[i]);if(bad.length)return 'Not found: '+bad.join(', ');
+  const seen=new Set,dup=vals.filter((v,i)=>seen.has(ids[i])||!seen.add(ids[i]));if(dup.length)return 'Repeated: '+dup.join(', ');return null}
+const checkText=v=>v.split(/\s+/).filter(Boolean).length>=3?null:'Too short';
+async function geo(q){const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=us&q='+encodeURIComponent(q))).json();return r[0]||null}
+async function addSpots(vals){if(new Set(vals.map(v=>v.toLowerCase())).size<vals.length)return 'Repeated spot';
+  const found=[];for(const v of vals){let g;try{g=await geo(v+', California')||await geo(v)}catch(e){return 'Couldn’t check right now'}if(!g)return 'Not found: '+v;found.push([v,g])}
+  for(const [v,g] of found){if(S.quests.some(q=>q.title.toLowerCase()===v.toLowerCase()))continue;const a=g.address||{};
+    const q={title:v,where:a.city||a.town||a.village||a.hamlet||a.county||'',link:'',done:false,at:Date.now(),lo:+g.lon,la:+g.lat},qid=uid();
+    S.quests.push({id:qid,...q});put('quests/'+qid,q)}
+  renderQuests();drawMap();return null}
+$('qcform').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value!=='yes'||!pend){$('qconf').close();return}
+  const id=pend,T=TEST[id],vals=[...$('qcf').querySelectorAll('input')].map(i=>i.value.trim());
+  if(T){$('qcok').disabled=true;$('qce').textContent='';
+    const err=T[0]==='name'?await checkNames(vals,T[2]):T[0]==='spot'?await addSpots(vals):checkText(vals[0]);
+    $('qcok').disabled=false;if(err){$('qce').textContent=err;return}}
+  bump(id,1);$('qconf').close()});
+$('qconf').onclose=()=>{pend=null};
 function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{v[k]=(v[k]||0)+n*cnt(h,id)});const tot=Object.values(v).reduce((a,b)=>a+b,0);
   return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${fr(tot)} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
@@ -507,7 +538,7 @@ function renderGoal(){const g=S.goal||10000,r=S.raised||0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}
   const path=b.dataset.del,[col,id]=path.split('/');S[col]=S[col].filter(x=>x.id!==id);
-  if(col==='quests')renderQuests();if(col==='npcs')renderNPCs();if(col==='riders'){renderRiders();renderCal()}
+  if(col==='quests'){renderQuests();drawMap()}if(col==='npcs')renderNPCs();if(col==='riders'){renderRiders();renderCal()}
   del(path)});
 
 /* ---------- dates ---------- */
@@ -714,6 +745,7 @@ function drawMap(){
   h+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
   h+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ff6a2b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
   for(let i=0;i<P.length-1;i++)if(rt.pts[i][3]==='f')h+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[i+1][0]}" y2="${P[i+1][1]}" stroke="#c2185b" stroke-width="8" stroke-dasharray="12 8"/>`;
+  h+=S.quests.filter(q=>isFinite(q.lo)&&isFinite(q.la)).map(q=>{const [x,y]=pt([q.lo,q.la]);return `<g class="qpin" data-qid="${esc(q.id)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-20" y="-20" width="40" height="40" transform="rotate(45)" fill="#b58900" stroke="#002b36" stroke-width="7"/></g>`}).join('');
   const st=stopsOf(rt);
   const order=st.map((s,k)=>k).sort((a,b)=>(a===RS.stop)-(b===RS.stop));
   for(const k of order){const s=st[k],[x,y]=pt(s),sel=k===RS.stop,sc=sel?1.35:1;
@@ -737,7 +769,7 @@ $('rbtn').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;RS.r=+b.
 function openStop(k){const rt=ROUTES[RS.r],st=stopsOf(rt)[k];if(!st)return;const key=st[2];
   openQ({t:PH[key][0],w:rt.stops[key]?'→ '+rt.stops[key]:'',s:RD[key]||'',i:key,im:[key,...(RIM[key]||[])],lo:st[0],la:st[1]},false)}
 $('stops').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k;if(RS.stop!==k)pick(k,false);openStop(k)}};
-$('msvg').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g){pick(+g.dataset.k,true);openStop(+g.dataset.k)}});
+$('msvg').addEventListener('click',e=>{const qg=e.target.closest('.qpin');if(qg){const q=S.quests.find(x=>x.id===qg.dataset.qid);if(q)openQ({t:q.title,w:q.where,s:q.s,u:q.link,i:q.i,lo:q.lo,la:q.la},false);return}const g=e.target.closest('.pin');if(g){pick(+g.dataset.k,true);openStop(+g.dataset.k)}});
 
 
 /* ---------- data ---------- */
@@ -754,7 +786,7 @@ async function connect(){
   sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
   sub('npcs',rows=>{S.npcs=rows;renderNPCs()});
   sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.c||{}]));renderBoard();renderSkills()});
-  sub('quests',rows=>{S.quests=rows;if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
+  sub('quests',rows=>{S.quests=rows;drawMap();if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
   db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
   db.doc('meta/prices').onSnapshot(s=>{if(!s.exists)return;const d=s.data();
     const ok=a=>Array.isArray(a)&&a.length&&a.every(o=>o&&o.id&&o.n&&isFinite(o.day??o.night));
