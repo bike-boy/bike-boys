@@ -483,6 +483,7 @@ const cnt=(h,id)=>+(S.board[h]||{})[id]||0;
 const ME=()=>window.tripUser||null;
 function renderBoard(){const me=ME();const off=!me||S.ro;$('board').innerHTML=BOARD.map(([id,t,k,n,r])=>{const c=me?cnt(me,id):0;return `<li class="${c?'done':''}"><span class="t">${t}<small>+${fr(n)} ${SKN[k]}</small></span><span class="qc">${r?`${c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button>`:''}<b class="num">${c}</b><button class="btn pri" data-q="${id}" data-d="1" aria-label="Add" ${off?'disabled':''}>+</button>`:c?`<button class="btn" data-q="${id}" data-d="-1" aria-label="Undo" ${off?'disabled':''}>−</button><b>✓</b>`:`<button class="btn pri" data-q="${id}" data-d="1" ${off?'disabled':''}>Done</button>`}</span></li>`}).join('')}
 function bump(id,d){const me=ME();if(!me||!S.db)return;const c={...(S.board[me]||{})};c[id]=Math.max(0,(+c[id]||0)+d);if(!c[id])delete c[id];S.board={...S.board,[me]:c};renderBoard();renderSkills();saveBoard(me)}
+function fixLocks(){const me=ME();if(!me||!S.rl||!S.db)return;const l=S.lock[me]||{},n={};let ch=false;for(const k in l){n[k]=Math.min(l[k],S.raised||0);if(n[k]!==l[k])ch=true}if(ch){S.lock={...S.lock,[me]:n};saveBoard(me)}}
 function saveBoard(me){S.db.doc('board/'+me).set({c:S.board[me]||{},l:S.lock[me]||{}}).catch(()=>{})}
 const TEST={birds:['name',10,'Aves',90],plants:['name',10,'Plantae',90],engine:['text',1,'Engine fact',30],vlog:['text',1,'Social custom',30],spots:['spot',3,'',60]};
 let tmr=null,left=0,checking=false;
@@ -795,7 +796,7 @@ async function connect(){
   sub('riders',rows=>{S.riders=rows.map(r=>pending[r.id]?(S.riders.find(x=>x.id===r.id)||r):r);renderRiders();renderCal()});
   sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
   sub('npcs',rows=>{S.npcs=rows;renderNPCs()});
-  sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.c||{}]));S.lock=Object.fromEntries(rows.map(r=>[r.id,r.l||{}]));renderBoard();renderSkills()});
+  sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.c||{}]));S.lock=Object.fromEntries(rows.map(r=>[r.id,r.l||{}]));fixLocks();renderBoard();renderSkills()});
   sub('quests',rows=>{S.quests=rows;drawMap();if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
   db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
   db.doc('meta/prices').onSnapshot(s=>{if(!s.exists)return;const d=s.data();
@@ -803,7 +804,7 @@ async function connect(){
     if(ok(d.bikes))BIKES=d.bikes.map(o=>({...o,u:safeUrl(o.u)}));if(ok(d.beds))BEDS=d.beds.map(o=>({...o,u:safeUrl(o.u)}));
     if(d.fly&&typeof d.fly==='object')for(const[k,o]of Object.entries(d.fly))if(FLY[k]&&o&&isFinite(o.p))FLY[k]={...FLY[k],...o,u:safeUrl(o.u)||FLY[k].u};
     if(d.checked)$('checked').textContent='checked '+String(d.checked);renderOpts();renderBudget()},()=>{});
-  db.doc('meta/progress').onSnapshot(s=>{if(s.exists){S.raised=+s.data().raised||0;renderGoal()}},()=>{});
+  db.doc('meta/progress').onSnapshot(s=>{if(s.exists){S.raised=+s.data().raised||0;S.rl=true;renderGoal();fixLocks()}},()=>{});
 }
 
 renderGoal();renderRiders();renderCal();renderQuests();renderRoute();route();
