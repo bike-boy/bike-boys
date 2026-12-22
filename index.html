@@ -126,6 +126,10 @@ section[hidden]{display:none}
 .pkg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px dashed var(--mute);border-radius:12px;padding:14px}
 
 /* quests */
+.nf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,2.4fr) auto;gap:8px;margin-bottom:16px}
+@media(max-width:700px){.nf{grid-template-columns:1fr}}
+#npcs li{grid-template-columns:minmax(0,1fr) auto}
+#npcs p{margin:4px 0 0}
 .qf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:8px;margin-bottom:16px}
 .ql{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ql li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -289,6 +293,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
       <a href="#dates">Dates</a>
       <a href="#budget">Budget</a>
       <a href="#quests">Side quests</a>
+      <a href="#npcs">NPCs</a>
       <a href="#routes">Routes</a>
     </nav>
   </div>
@@ -393,6 +398,17 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   <div id="ideas"></div>
 </section>
 
+<section id="v-npcs" hidden>
+  <h2>NPCs</h2>
+  <form class="nf edit" id="nform">
+    <input class="fld" id="nname" placeholder="Name" autocomplete="off" maxlength="60" required>
+    <input class="fld" id="nwhere" placeholder="Where" autocomplete="off" maxlength="80">
+    <input class="fld" id="nnote" placeholder="Notes" autocomplete="off" maxlength="400">
+    <button class="btn pri">Add</button>
+  </form>
+  <ul class="ql" id="npcs"></ul>
+</section>
+
 <section id="v-routes" hidden>
   <h2>Routes</h2>
   <div class="rb" id="rbtn"></div>
@@ -424,7 +440,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const COLS=['#ff6a2b','#1f7fc4','#2e9e5b','#9b51e0','#e0a800','#e04f8a','#14a3a3','#8a5a2b'];
-const S={board:{},riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
+const S={board:{},npcs:[],riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
 const PH={"bridge": ["Golden Gate Bridge", "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_(San_Francisco).jpg"], "pigeon": ["Pigeon Point Lighthouse", "https://commons.wikimedia.org/wiki/File:Pigeon_Point_Lighthouse_(2016).jpg"], "santacruz": ["Santa Cruz", "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Main_Beach_and_Bordwalk.jpg"], "monterey": ["Lone Cypress, 17-Mile Drive", "https://commons.wikimedia.org/wiki/File:Lone_Cypress_17-Mile_Drive_2013.jpg"], "bixby": ["Bixby Bridge, Big Sur", "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge,_California,_USA_-_May_2013.jpg"], "seals": ["Elephant seals, Piedras Blancas", "https://commons.wikimedia.org/wiki/File:Piedras_Blancas_Elephant_Seal_rookery,_Jan._2013.jpg"], "hearst": ["Hearst Castle", "https://commons.wikimedia.org/wiki/File:Hearst_Castle.jpg"], "pismo": ["Oceano Dunes", "https://commons.wikimedia.org/wiki/File:Sand_dunes_-_Oceano_CA.jpg"], "solvang": ["Solvang", "https://commons.wikimedia.org/wiki/File:Solvang_California_Windmill.jpg"], "sb": ["Stearns Wharf, Santa Barbara", "https://commons.wikimedia.org/wiki/File:Stearns_Wharf_-_Santa_Barbara,_California.jpg"], "ojai": ["Topa Topa, Ojai", "https://commons.wikimedia.org/wiki/File:The_Pink_Moment_on_Topa_Topa_from_Upper_Ojai.jpg"], "malibu": ["Point Dume, Malibu", "https://commons.wikimedia.org/wiki/File:Point_Dume,_Malibu_(Unsplash).jpg"], "smpier": ["Santa Monica Pier", "https://commons.wikimedia.org/wiki/File:Santa_Monica_Pier_from_Santa_Monica_State_Beach_02.jpg"], "ptreyes": ["Point Reyes Lighthouse", "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_in_December_2019.jpg"], "jenner": ["Jenner", "https://commons.wikimedia.org/wiki/File:Jenner_California_4000.jpg"], "mendo": ["Mendocino", "https://commons.wikimedia.org/wiki/File:Headlands_-_Mendocino,_California_-_DSC01732.JPG"], "hendy": ["Anderson Valley redwoods", "https://commons.wikimedia.org/wiki/File:Redwoods_in_CA.jpg"], "bigbasin": ["Big Basin redwoods", "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_4.jpg"], "dana": ["Dana Point", "https://commons.wikimedia.org/wiki/File:Dana_Point_Harbor_From_Harbor_Point_Conservation_Park.jpg"], "palomar": ["Palomar Mountain", "https://commons.wikimedia.org/wiki/File:Palomar_Mountain,_California1.jpg"], "julian": ["Julian", "https://commons.wikimedia.org/wiki/File:Julian_Californien.JPG"], "sd": ["San Diego", "https://commons.wikimedia.org/wiki/File:Skyline_of_San_Diego.jpg"], "pinnacles": ["Pinnacles", "https://commons.wikimedia.org/wiki/File:Pinnacles_National_Park.jpg"], "bigsur": ["Kirk Creek, Big Sur", "https://commons.wikimedia.org/wiki/File:Big_Sur,_United_States_(Unsplash_9u9UuG3I5II).jpg"], "paso": ["Paso Robles", "https://commons.wikimedia.org/wiki/File:Justin_Vineyards_in_Paso_Robles_AVA.jpg"], "carrizo": ["Carrizo Plain", "https://commons.wikimedia.org/wiki/File:Superbloom_at_Carrizo_2017.jpg"], "mulholland": ["Mulholland Highway", "https://commons.wikimedia.org/wiki/File:Mulholland_Highway.jpg"], "tomales": ["Tomales Bay", "https://commons.wikimedia.org/wiki/File:Tomales_Bay,_January_2013.jpg"]};
 
 /* ---------- hero ---------- */
@@ -462,8 +478,15 @@ function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.fo
   return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${fr(tot)} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
 
+/* ---------- npcs ---------- */
+function renderNPCs(){const me=window.tripUser||null;$('npcs').innerHTML=S.npcs.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(n=>{const d=new Date(n.at||0);
+  return `<li><div><span class="t">${esc(n.name)}</span>${n.where?`<small>${esc(n.where)}</small>`:''}${n.note?`<p>${esc(n.note)}</p>`:''}<small>${esc(n.by||'')} · ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}</small></div>${!S.ro&&n.by===me?`<button class="x" data-del="npcs/${n.id}" aria-label="Delete">✕</button>`:''}</li>`}).join('')}
+$('nform').addEventListener('submit',e=>{e.preventDefault();const name=$('nname').value.trim();const me=window.tripUser||null;if(!name||!me)return;
+  const n={name,where:$('nwhere').value.trim(),note:$('nnote').value.trim(),by:me,at:Date.now()},id=uid();
+  S.npcs.push({id,...n});renderNPCs();put('npcs/'+id,n);$('nform').reset();$('nname').focus()});
+
 /* ---------- tabs ---------- */
-const VIEWS=['board','dates','budget','quests','routes'];
+const VIEWS=['board','dates','budget','quests','npcs','routes'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'board';
   VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
@@ -477,7 +500,7 @@ function renderGoal(){const g=S.goal||10000,r=S.raised||0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}
   const path=b.dataset.del,[col,id]=path.split('/');S[col]=S[col].filter(x=>x.id!==id);
-  if(col==='quests')renderQuests();if(col==='riders'){renderRiders();renderCal()}
+  if(col==='quests')renderQuests();if(col==='npcs')renderNPCs();if(col==='riders'){renderRiders();renderCal()}
   del(path)});
 
 /* ---------- dates ---------- */
@@ -722,6 +745,7 @@ async function connect(){
   S.db=db;renderBoard();
   sub('riders',rows=>{S.riders=rows.map(r=>pending[r.id]?(S.riders.find(x=>x.id===r.id)||r):r);renderRiders();renderCal()});
   sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
+  sub('npcs',rows=>{S.npcs=rows;renderNPCs()});
   sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.c||{}]));renderBoard();renderSkills()});
   sub('quests',rows=>{S.quests=rows;if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
   db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
