@@ -294,6 +294,9 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 .pips i{width:26px;height:26px;border:2px solid var(--line);display:block}
 .pips i.on{background:var(--gold);border-color:var(--gold)}
 .pips i.half{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%);border-color:var(--gold)}
+.pips i.ov{background:#d33682;border-color:#d33682;position:relative;z-index:1}
+.pips i.ov.half{background:linear-gradient(90deg,#d33682 50%,transparent 50%)}
+.pips{flex-wrap:nowrap}.pips i{flex:none}
 </style>
 </head>
 <body class="locked">
@@ -473,7 +476,7 @@ show(0);auto();
 
 /* ---------- quest board ---------- */
 const BOARD=[['engine','Watch a YouTube video on motorcycle engines','engineering',.5,1],['plants','Memorize 10 plants','nature',1,1],['birds','Memorize 10 birds','nature',1,1],['animals','Name 10 animals','nature',1,1],
-  ['trail','Watch a video on safe trail riding','speed',.5,1],['vlog','Watch a travel vlog','charisma',1,1],['spots','Find 3 local spots to go to','charisma',1,1],
+  ['trail','Watch a video on safe trail riding','speed',.5,1],['vlog','Watch a travel vlog','charisma',1,1],['spots','Find 3 local spots to go to','charisma',1,1],['advice','Get advice in a conversation for the trip','charisma',1,1],
   ['coat','Get a riding coat','constitution',3,0],['gloves','Get riding gloves','constitution',1,0],['helmet','Get a helmet','constitution',2,0],
   ['walkie','Wire a walkie-talkie into your helmet','engineering',1,0],['recipe','Learn 1 camp recipe','cooking',1,1]];
 const SK=[['speed','Speed'],['nature','Nature'],['charisma','Charisma'],['engineering','Engineering'],['constitution','Constitution'],['cooking','Cooking']];
@@ -532,7 +535,7 @@ $('qconf').onclose=()=>{pend=null;clearInterval(tmr);live=false};
 $('qconf').addEventListener('cancel',e=>{if(live){e.preventDefault();$('qleave').showModal()}});
 $('qleave').onclose=()=>{if($('qleave').returnValue==='leave'&&live&&pend){failQuest(pend);$('qconf').close()}$('qleave').returnValue=''};
 function renderSkills(){$('sheets').innerHTML=HEROES.map(h=>{const v={};BOARD.forEach(([id,,k,n])=>{v[k]=(v[k]||0)+n*cnt(h,id)});const tot=Object.values(v).reduce((a,b)=>a+b,0);
-  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${fr(tot)} pts</span></div>${SK.map(([k,l])=>{const n=Math.min(5,v[k]||0);return `<div class="st"><span>${l}</span><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
+  return `<div class="card sheet"><div class="sh"><b>${h}</b><span class="num">${fr(tot)} pts</span></div>${SK.map(([k,l])=>{const n=v[k]||0;return `<div class="st"><span>${l}</span><span class="pips">${Array.from({length:Math.max(5,Math.ceil(n))},(_,j)=>j+1).map(i=>`<i class="${i<=n?'on':i-.5<=n?'half':''}${i>5?' ov':''}"></i>`).join('')}</span></div>`}).join('')}</div>`}).join('')}
 renderBoard();renderSkills();
 
 /* ---------- npcs ---------- */
