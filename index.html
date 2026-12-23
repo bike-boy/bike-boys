@@ -126,7 +126,17 @@ section[hidden]{display:none}
 .pkg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px dashed var(--mute);border-radius:12px;padding:14px}
 
 /* quests */
-.nf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,2.4fr) auto;gap:8px;margin-bottom:16px}
+.nf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,2.4fr) auto auto;gap:8px;margin-bottom:16px}
+.nf.lf{grid-template-columns:auto minmax(0,1.3fr) minmax(0,2.6fr) auto}
+.pf{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pf.on{border-color:var(--gold);color:var(--gold)}
+#lgerr{margin:-8px 0 12px;color:var(--poppy)}#lgerr:empty{display:none}
+#v-log .mapbox{max-width:620px;margin:0 auto 18px}
+.ql li img.th{width:72px;height:72px;object-fit:cover;display:block;cursor:pointer;border:2px solid var(--line)}
+#npcs li.ph,#logl li{grid-template-columns:auto minmax(0,1fr) auto}
+#logl p{margin:4px 0 0}
+.lpin{cursor:pointer}
+#ld img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}
 @media(max-width:700px){.nf{grid-template-columns:1fr}}
 #npcs li{grid-template-columns:minmax(0,1fr) auto}
 #npcs p{margin:4px 0 0}
@@ -310,6 +320,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
       <a href="#budget">Budget</a>
       <a href="#quests">Side quests</a>
       <a href="#pcs">PCs</a>
+      <a href="#log">Log</a>
       <a href="#routes">Routes</a>
     </nav>
   </div>
@@ -420,9 +431,23 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
     <input class="fld" id="nname" placeholder="Name" autocomplete="off" maxlength="60" required>
     <input class="fld" id="nwhere" placeholder="Where" autocomplete="off" maxlength="80">
     <input class="fld" id="nnote" placeholder="Notes" autocomplete="off" maxlength="400">
+    <label class="btn pf" id="nimgl">Photo<input type="file" id="nimg" accept="image/*" hidden></label>
     <button class="btn pri">Add</button>
   </form>
   <ul class="ql" id="npcs"></ul>
+</section>
+
+<section id="v-log" hidden>
+  <h2>Log</h2>
+  <form class="nf lf edit" id="lgform">
+    <label class="btn pf" id="limgl">Photo<input type="file" id="limg" accept="image/*" hidden></label>
+    <input class="fld" id="lplace" placeholder="Location" autocomplete="off" maxlength="80" required>
+    <input class="fld" id="lnote" placeholder="Context" autocomplete="off" maxlength="400">
+    <button class="btn pri" id="lgadd">Add</button>
+  </form>
+  <p id="lgerr"></p>
+  <div class="mapbox"><img src="img/map.webp" alt="Map of California" width="1365" height="1600"><svg id="lsvg" viewBox="0 0 1365 1600" preserveAspectRatio="none"></svg></div>
+  <ul class="ql" id="logl"></ul>
 </section>
 
 <section id="v-routes" hidden>
@@ -447,6 +472,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 </main>
 <dialog class="qd" id="qleave"><form method="dialog" style="padding:24px;display:grid;gap:14px"><b>You will fail this challenge if you leave now...</b><div class="row" style="justify-content:flex-end"><button class="btn" value="leave">Leave</button><button class="btn pri" value="stay">Stay</button></div></form></dialog>
 <dialog class="qd" id="qconf"><form id="qcform" style="padding:24px;display:grid;gap:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b id="qct"></b><b id="qtm" class="num" style="color:var(--gold)"></b></div><small id="qcr" class="num" style="color:var(--gold)"></small><div id="qcf"></div><p id="qce"></p><div class="row" style="justify-content:flex-end"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn pri" value="yes" id="qcok">Confirm</button></div></form></dialog>
+<dialog class="qd" id="ld"><button class="x qx" data-close aria-label="Close">✕</button><img id="ldimg" alt=""><div class="qdb"><h3 id="ldt"></h3><p id="lds"></p><small id="ldw"></small></div></dialog>
 <dialog class="qd" id="qd"><button class="x qx" data-close aria-label="Close">✕</button><div class="qg" id="qg"><img id="qdimg" alt=""><button class="gp" id="gprev" aria-label="Previous">‹</button><button class="gn" id="gnext" aria-label="Next">›</button><div class="gd" id="gdots"></div><a class="gc" id="gcr" target="_blank" rel="noopener"></a></div><div class="qdb"><h3 id="qdt"></h3><small id="qdw"></small><p id="qds"></p><div class="mm" id="qdmap"><svg id="qdsvg" preserveAspectRatio="xMidYMid meet"></svg><span id="qdrt"></span></div><div class="row"><a id="qdsrc" target="_blank" rel="noopener">Source</a><button class="btn pri edit" id="qdadd" style="margin-left:auto">Add</button></div></div></dialog>
 
 <script>
@@ -457,7 +483,7 @@ const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const COLS=['#ff6a2b','#1f7fc4','#2e9e5b','#9b51e0','#e0a800','#e04f8a','#14a3a3','#8a5a2b'];
-const S={board:{},lock:{},npcs:[],riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
+const S={board:{},lock:{},npcs:[],log:[],riders:[],quests:[],goal:10000,raised:0,db:null,ro:false,loaded:false};
 const PH={"bridge": ["Golden Gate Bridge", "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_(San_Francisco).jpg"], "pigeon": ["Pigeon Point Lighthouse", "https://commons.wikimedia.org/wiki/File:Pigeon_Point_Lighthouse_(2016).jpg"], "santacruz": ["Santa Cruz", "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Main_Beach_and_Bordwalk.jpg"], "monterey": ["Lone Cypress, 17-Mile Drive", "https://commons.wikimedia.org/wiki/File:Lone_Cypress_17-Mile_Drive_2013.jpg"], "bixby": ["Bixby Bridge, Big Sur", "https://commons.wikimedia.org/wiki/File:Bixby_Creek_Bridge,_California,_USA_-_May_2013.jpg"], "seals": ["Elephant seals, Piedras Blancas", "https://commons.wikimedia.org/wiki/File:Piedras_Blancas_Elephant_Seal_rookery,_Jan._2013.jpg"], "hearst": ["Hearst Castle", "https://commons.wikimedia.org/wiki/File:Hearst_Castle.jpg"], "pismo": ["Oceano Dunes", "https://commons.wikimedia.org/wiki/File:Sand_dunes_-_Oceano_CA.jpg"], "solvang": ["Solvang", "https://commons.wikimedia.org/wiki/File:Solvang_California_Windmill.jpg"], "sb": ["Stearns Wharf, Santa Barbara", "https://commons.wikimedia.org/wiki/File:Stearns_Wharf_-_Santa_Barbara,_California.jpg"], "ojai": ["Topa Topa, Ojai", "https://commons.wikimedia.org/wiki/File:The_Pink_Moment_on_Topa_Topa_from_Upper_Ojai.jpg"], "malibu": ["Point Dume, Malibu", "https://commons.wikimedia.org/wiki/File:Point_Dume,_Malibu_(Unsplash).jpg"], "smpier": ["Santa Monica Pier", "https://commons.wikimedia.org/wiki/File:Santa_Monica_Pier_from_Santa_Monica_State_Beach_02.jpg"], "ptreyes": ["Point Reyes Lighthouse", "https://commons.wikimedia.org/wiki/File:Point_Reyes_Lighthouse_in_December_2019.jpg"], "jenner": ["Jenner", "https://commons.wikimedia.org/wiki/File:Jenner_California_4000.jpg"], "mendo": ["Mendocino", "https://commons.wikimedia.org/wiki/File:Headlands_-_Mendocino,_California_-_DSC01732.JPG"], "hendy": ["Anderson Valley redwoods", "https://commons.wikimedia.org/wiki/File:Redwoods_in_CA.jpg"], "bigbasin": ["Big Basin redwoods", "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_4.jpg"], "dana": ["Dana Point", "https://commons.wikimedia.org/wiki/File:Dana_Point_Harbor_From_Harbor_Point_Conservation_Park.jpg"], "palomar": ["Palomar Mountain", "https://commons.wikimedia.org/wiki/File:Palomar_Mountain,_California1.jpg"], "julian": ["Julian", "https://commons.wikimedia.org/wiki/File:Julian_Californien.JPG"], "sd": ["San Diego", "https://commons.wikimedia.org/wiki/File:Skyline_of_San_Diego.jpg"], "pinnacles": ["Pinnacles", "https://commons.wikimedia.org/wiki/File:Pinnacles_National_Park.jpg"], "bigsur": ["Kirk Creek, Big Sur", "https://commons.wikimedia.org/wiki/File:Big_Sur,_United_States_(Unsplash_9u9UuG3I5II).jpg"], "paso": ["Paso Robles", "https://commons.wikimedia.org/wiki/File:Justin_Vineyards_in_Paso_Robles_AVA.jpg"], "carrizo": ["Carrizo Plain", "https://commons.wikimedia.org/wiki/File:Superbloom_at_Carrizo_2017.jpg"], "mulholland": ["Mulholland Highway", "https://commons.wikimedia.org/wiki/File:Mulholland_Highway.jpg"], "tomales": ["Tomales Bay", "https://commons.wikimedia.org/wiki/File:Tomales_Bay,_January_2013.jpg"]};
 
 /* ---------- hero ---------- */
@@ -540,13 +566,41 @@ renderBoard();renderSkills();
 
 /* ---------- npcs ---------- */
 function renderNPCs(){const me=window.tripUser||null;$('npcs').innerHTML=S.npcs.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(n=>{const d=new Date(n.at||0);
-  return `<li><div><span class="t">${esc(n.name)}</span>${n.where?`<small>${esc(n.where)}</small>`:''}${n.note?`<p>${esc(n.note)}</p>`:''}<small>${esc(n.by||'')} · ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}</small></div>${!S.ro&&n.by===me?`<button class="x" data-del="npcs/${n.id}" aria-label="Delete">✕</button>`:''}</li>`}).join('')}
+  return `<li${n.img?' class="ph"':''}>${n.img?`<img class="th" src="${esc(n.img)}" alt="" data-ph="npcs/${esc(n.id)}">`:''}<div><span class="t">${esc(n.name)}</span>${n.where?`<small>${esc(n.where)}</small>`:''}${n.note?`<p>${esc(n.note)}</p>`:''}<small>${esc(n.by||'')} · ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}</small></div>${!S.ro&&n.by===me?`<button class="x" data-del="npcs/${n.id}" aria-label="Delete">✕</button>`:''}</li>`}).join('')}
 $('nform').addEventListener('submit',e=>{e.preventDefault();const name=$('nname').value.trim();const me=window.tripUser||null;if(!name||!me)return;
-  const n={name,where:$('nwhere').value.trim(),note:$('nnote').value.trim(),by:me,at:Date.now()},id=uid();
-  S.npcs.push({id,...n});renderNPCs();put('npcs/'+id,n);$('nform').reset();$('nname').focus()});
+  const n={name,where:$('nwhere').value.trim(),note:$('nnote').value.trim(),by:me,at:Date.now()},id=uid();if(PIC.nimg)n.img=PIC.nimg;
+  S.npcs.push({id,...n});renderNPCs();put('npcs/'+id,n);$('nform').reset();pickReset('nimg');$('nname').focus()});
+
+/* ---------- photos ---------- */
+const PIC={};
+async function shrink(f){const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const k=Math.min(1,1024/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  let q=.72,u=c.toDataURL('image/jpeg',q);while(u.length>700000&&q>.3){q-=.12;u=c.toDataURL('image/jpeg',q)}return u}
+function pickReset(id){delete PIC[id];$(id+'l').classList.remove('on');$(id+'l').firstChild.textContent='Photo'}
+['nimg','limg'].forEach(id=>$(id).addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{PIC[id]=await shrink(f);$(id+'l').classList.add('on');$(id+'l').firstChild.textContent='Photo ✓'}catch(err){pickReset(id)}}));
+function showPhoto(o){$('ldimg').src=o.img||'';$('ldimg').hidden=!o.img;$('ldt').textContent=o.place||o.name||'';$('lds').textContent=o.note||'';const d=new Date(o.at||0);
+  $('ldw').textContent=`${o.by||''} · ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`;$('ld').showModal()}
+$('ld').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('ld'))$('ld').close()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ph]');if(!t)return;const [c,id]=t.dataset.ph.split('/');const o=S[c].find(x=>x.id===id);if(o)showPhoto(o)});
+
+/* ---------- log ---------- */
+function renderLog(){const me=window.tripUser||null;$('logl').innerHTML=S.log.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(n=>{const d=new Date(n.at||0);
+  return `<li>${n.img?`<img class="th" src="${esc(n.img)}" alt="" data-ph="log/${esc(n.id)}">`:'<span></span>'}<div><span class="t">${esc(n.place)}</span>${n.note?`<p>${esc(n.note)}</p>`:''}<small>${esc(n.by||'')} · ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}</small></div>${!S.ro&&n.by===me?`<button class="x" data-del="log/${n.id}" aria-label="Delete">✕</button>`:''}</li>`}).join('');drawLog()}
+function drawLog(){const P=ROUTES[RS.r].pts.map(pt).map(p=>p.join(',')).join(' ');
+  let h='<defs><clipPath id="lc"><rect x="-48" y="-48" width="96" height="96"/></clipPath></defs>';
+  h+=`<polyline points="${P}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P}" fill="none" stroke="#ff6a2b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  h+=S.log.filter(n=>isFinite(n.lo)&&isFinite(n.la)).sort((a,b)=>(a.at||0)-(b.at||0)).map(n=>{const [x,y]=pt([n.lo,n.la]);return `<g class="lpin" data-ph="log/${esc(n.id)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-56" y="-56" width="112" height="112" fill="#b58900" stroke="#002b36" stroke-width="5"/>${n.img?`<image href="${esc(n.img)}" x="-48" y="-48" width="96" height="96" preserveAspectRatio="xMidYMid slice" clip-path="url(#lc)"/>`:''}</g>`}).join('');
+  $('lsvg').innerHTML=h}
+$('lgform').addEventListener('submit',async e=>{e.preventDefault();const place=$('lplace').value.trim(),me=window.tripUser||null;if(!place||!me)return;
+  $('lgerr').textContent='';$('lgadd').disabled=true;let g=null;
+  try{g=await geo(place+', California')||await geo(place)}catch(err){$('lgerr').textContent='Couldn’t check right now';$('lgadd').disabled=false;return}
+  $('lgadd').disabled=false;if(!g){$('lgerr').textContent='Not found: '+place;return}
+  const n={place,note:$('lnote').value.trim(),lo:+g.lon,la:+g.lat,by:me,at:Date.now()},id=uid();if(PIC.limg)n.img=PIC.limg;
+  S.log.push({id,...n});renderLog();put('log/'+id,n);$('lgform').reset();pickReset('limg')});
 
 /* ---------- tabs ---------- */
-const VIEWS=['board','dates','budget','quests','pcs','routes'];
+const VIEWS=['board','dates','budget','quests','pcs','log','routes'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'board';
   VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
@@ -560,7 +614,7 @@ function renderGoal(){const g=S.goal||10000,r=S.raised||0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}
   const path=b.dataset.del,[col,id]=path.split('/');S[col]=S[col].filter(x=>x.id!==id);
-  if(col==='quests'){renderQuests();drawMap()}if(col==='npcs')renderNPCs();if(col==='riders'){renderRiders();renderCal()}
+  if(col==='quests'){renderQuests();drawMap()}if(col==='npcs')renderNPCs();if(col==='log')renderLog();if(col==='riders'){renderRiders();renderCal()}
   del(path)});
 
 /* ---------- dates ---------- */
@@ -787,7 +841,7 @@ function pick(k,scroll){RS.stop=RS.stop===k&&!scroll?-1:k;ls.set('rs2',RS);
   $('stops').querySelectorAll('[data-k]').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.k===RS.stop));
   if(scroll)$('stops').querySelector(`[data-k="${k}"]`)?.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
   drawMap()}
-$('rbtn').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;RS.r=+b.dataset.r;RS.stop=-1;ls.set('rs2',RS);renderRoute()};
+$('rbtn').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;RS.r=+b.dataset.r;RS.stop=-1;ls.set('rs2',RS);renderRoute();drawLog()};
 function openStop(k){const rt=ROUTES[RS.r],st=stopsOf(rt)[k];if(!st)return;const key=st[2];
   openQ({t:PH[key][0],w:rt.stops[key]?'→ '+rt.stops[key]:'',s:RD[key]||'',i:key,im:[key,...(RIM[key]||[])],lo:st[0],la:st[1]},false)}
 $('stops').onclick=e=>{const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k;if(RS.stop!==k)pick(k,false);openStop(k)}};
@@ -807,6 +861,7 @@ async function connect(){
   sub('riders',rows=>{S.riders=rows.map(r=>pending[r.id]?(S.riders.find(x=>x.id===r.id)||r):r);renderRiders();renderCal()});
   sub('ideas',rows=>{const keep=S.found.filter(f=>!rows.some(r=>r.id===f.id));S.found=rows.filter(r=>r&&typeof r.t==='string').concat(keep);renderIdeas()});
   sub('npcs',rows=>{S.npcs=rows;renderNPCs()});
+  sub('log',rows=>{S.log=rows;renderLog()});
   sub('board',rows=>{S.board=Object.fromEntries(rows.map(r=>[r.id,r.c||{}]));S.lock=Object.fromEntries(rows.map(r=>[r.id,r.l||{}]));fixLocks();renderBoard();renderSkills()});
   sub('quests',rows=>{S.quests=rows;drawMap();if(!rows.some(q=>q.id===editing))editing=null;if(!document.activeElement?.closest('#qlist'))renderQuests()});
   db.doc('meta/goal').onSnapshot(s=>{if(s.exists){S.goal=+s.data().goal||10000;renderGoal()}},()=>{});
@@ -818,7 +873,7 @@ async function connect(){
   db.doc('meta/progress').onSnapshot(s=>{if(s.exists){S.raised=+s.data().raised||0;S.rl=true;renderGoal();fixLocks()}},()=>{});
 }
 
-renderGoal();renderRiders();renderCal();renderQuests();renderRoute();route();
+renderGoal();renderRiders();renderCal();renderQuests();renderRoute();renderLog();route();
 connect();setupMore();
 }
 </script>

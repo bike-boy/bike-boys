@@ -35,6 +35,17 @@ service cloud.firestore {
         && request.resource.data.by + '@bike-boys.github.io' == request.auth.token.email;
       allow delete: if rider() && resource.data.by + '@bike-boys.github.io' == request.auth.token.email;
     }
+    match /log/{id} {
+      allow read: if rider();
+      allow create: if rider()
+        && request.resource.data.keys().hasOnly(['place', 'note', 'lo', 'la', 'by', 'at', 'img'])
+        && request.resource.data.place is string && request.resource.data.place.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 400
+        && request.resource.data.lo is number && request.resource.data.la is number
+        && (!('img' in request.resource.data) || (request.resource.data.img is string && request.resource.data.img.size() <= 900000))
+        && request.resource.data.by + '@bike-boys.github.io' == request.auth.token.email;
+      allow delete: if rider() && resource.data.by + '@bike-boys.github.io' == request.auth.token.email;
+    }
     match /{other=**} {
       allow read, write: if false;
     }
