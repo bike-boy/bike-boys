@@ -272,6 +272,12 @@ body.locked>*:not(#login){display:none!important}
 body.locked #login{display:grid;place-items:center;min-height:100vh;position:relative;z-index:5}
 #login form{display:grid;gap:12px;width:min(340px,calc(100vw - 40px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:var(--px)}
 #login .brand{margin-bottom:6px}
+.sw{position:relative;margin-right:auto}
+.sw summary{list-style:none;cursor:pointer}.sw summary::-webkit-details-marker{display:none}
+.swm{position:absolute;top:calc(100% + 10px);left:0;z-index:30;display:grid;min-width:230px;background:#073642;border:2px solid var(--gold);box-shadow:6px 6px 0 #000}
+.swm a{display:block;padding:12px 14px;font:400 12px P2P,monospace;color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}
+.swm a:hover,.swm a:focus{background:var(--soft)}
+.swm a[aria-current]{color:var(--gold)}
 #lerr{color:var(--poppy);min-height:1.5em;margin:0}
 .rq{display:grid;gap:28px}
 .rq h3{margin-top:0}
@@ -313,7 +319,7 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 <div id="login"><form id="lform"><div class="brand">Cali coast ride</div><input class="fld" id="luser" placeholder="Username" autocomplete="username" autocapitalize="none" required><input class="fld" id="lpass" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn pri">Log in</button><p id="lerr"></p></form></div>
 <header class="top">
   <div class="bar1">
-    <div class="brand">Cali coast ride</div>
+    <details class="sw"><summary class="brand">Cali coast ride</summary><div class="swm"><a href="./" aria-current="page">Cali coast ride</a><a>Nepali adventure</a></div></details>
     <nav class="tabs" aria-label="Sections">
       <a href="#board">Quest board</a>
       <a href="#dates">Dates</a>
@@ -604,6 +610,7 @@ const VIEWS=['board','dates','budget','quests','pcs','log','routes'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'board';
   VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+document.addEventListener('click',e=>{const d=document.querySelector('.sw');if(d.open&&(!d.contains(e.target)||e.target.closest('.swm a')))d.open=false});
 addEventListener('hashchange',()=>{route();const y=document.querySelector('main').offsetTop-document.querySelector('header.top').offsetHeight;if(scrollY>y)scrollTo(0,y)});
 
 /* ---------- progress ---------- */
