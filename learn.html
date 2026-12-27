@@ -325,9 +325,10 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 .gtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
 .gtop span{color:var(--mute)}
 #gbar{margin-bottom:22px}
+#gbar i{transition:width .15s linear}
 .gcard{min-height:340px;display:flex;flex-direction:column;gap:18px}
 #gq{font:400 clamp(20px,4vw,30px)/1.4 P2P,monospace;color:var(--ink);text-align:center;padding:26px 8px 10px;word-break:break-word}
-#gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#gopts{touch-action:manipulation;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #gopts .btn{text-transform:none;font:400 20px VT,Plex,monospace;min-height:64px;text-align:left;padding:10px 14px}
 #gopts .btn.ok,#gform.ok .fld{border-color:var(--gold);background:#2c4a24}
 #gopts .btn.no,#gform.no .fld{border-color:var(--poppy);background:#4a2016}
@@ -405,10 +406,10 @@ function cont(label){$('gnext').innerHTML=`<button class="btn pri" id="gc">${lab
 $('gopts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||busy)return;busy=true;const ok=+b.dataset.o===cur;
   $('gopts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(+x.dataset.o===cur)x.classList.add('ok')});
   if(!ok){b.classList.add('no');$('gfb').innerHTML=`<b>${esc(W[cur][0])}</b> = ${esc(W[cur][1])}`}
-  result(ok,cur);if(ok)setTimeout(next,700);else cont()};
+  result(ok,cur);if(ok)setTimeout(next,150);else cont()};
 $('gform').onsubmit=e=>{e.preventDefault();if(busy)return;const v=$('gin').value.trim();if(!v)return;busy=true;$('gin').disabled=true;$('gsub').disabled=true;
   const i=cur,ok=key(v)===key(W[i][0]);$('gform').className=ok?'ok':'no';
-  if(ok){$('gfb').innerHTML=`<b>${esc(W[i][0])}</b>`;result(true,i);setTimeout(next,900);return}
+  if(ok){$('gfb').innerHTML=`<b>${esc(W[i][0])}</b>`;result(true,i);setTimeout(next,150);return}
   $('gfb').innerHTML=`<b>${esc(W[i][0])}</b>`;
   $('gnext').innerHTML=`<button class="btn" id="gr">I was right</button><button class="btn pri" id="gc">Continue</button>`;$('gc').focus();
   $('gr').onclick=()=>{result(true,i);next()};$('gc').onclick=()=>{result(false,i);next()}};
