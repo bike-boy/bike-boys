@@ -46,6 +46,14 @@ service cloud.firestore {
         && request.resource.data.by + '@bike-boys.github.io' == request.auth.token.email;
       allow delete: if rider() && resource.data.by + '@bike-boys.github.io' == request.auth.token.email;
     }
+    match /learn/{id} {
+      allow read: if rider();
+      allow write: if rider() && request.auth.token.email == id + '@bike-boys.github.io'
+        && request.resource.data.keys().hasOnly(['learned', 'day', 'set', 'st', 'dn', 'seen'])
+        && request.resource.data.learned is list && request.resource.data.learned.size() <= 500
+        && request.resource.data.set is list && request.resource.data.set.size() <= 100
+        && request.resource.data.st is map && request.resource.data.st.size() <= 100;
+    }
     match /{other=**} {
       allow read, write: if false;
     }
