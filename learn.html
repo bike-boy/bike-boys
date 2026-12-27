@@ -322,6 +322,34 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 .hero{background:#16241a}
 
 #v-grind{max-width:720px;margin:0 auto}
+#v-ninja{max-width:960px;margin:0 auto}
+.nhud{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.nhud b{font:400 13px P2P,monospace;color:var(--gold)}
+.nhud .btn{margin-left:auto;min-height:36px;padding:6px 10px}
+#nwpn img{width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;transform:scale(1.5)}
+.nstage{position:relative;border:2px solid var(--line);box-shadow:var(--px);background:#000}
+#ncv{display:block;width:100%;aspect-ratio:20/12;image-rendering:pixelated}
+#ndlg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(28,18,12,.94);border:2px solid var(--gold);padding:12px 14px;display:grid;gap:8px}
+#ndlg[hidden],#nend[hidden]{display:none}
+#nname{font:400 12px P2P,monospace;color:var(--gold);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nh{color:var(--poppy);letter-spacing:1px;font:16px Plex,monospace}.nh i{font-style:normal;opacity:.25}
+.nh img{width:12px;height:12px;image-rendering:pixelated}.nh img.off{opacity:.25}
+#nline b{display:block;font-weight:400;color:var(--ink);font-size:22px}
+#nline small{display:block;color:var(--mute);font-size:17px}
+#nopts{display:flex;gap:8px;flex-wrap:wrap}#nopts:empty{display:none}
+#nopts .btn{text-transform:none;font:400 18px VT,Plex,monospace}
+#nform{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+#nend{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:rgba(22,36,26,.88)}
+#nend b{font:400 clamp(14px,3vw,24px)/1.5 P2P,monospace;color:var(--gold)}
+#npad{display:none;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}
+#npad .dp{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}
+#npad .dp button{background:var(--card);border:2px solid var(--line);color:var(--ink);font-size:18px;touch-action:none}
+#npad .dp [data-d="0,-1"]{grid-area:1/2}#npad .dp [data-d="-1,0"]{grid-area:2/1}#npad .dp [data-d="1,0"]{grid-area:2/3}#npad .dp [data-d="0,1"]{grid-area:3/2}
+#npad .ab{display:grid;gap:8px}#npad .ab .btn{touch-action:none}
+@media(pointer:coarse){#npad{display:flex}}
+#nfriends{display:grid;gap:8px}#nfriends:empty{display:none}
+#nfriends div{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#nfriends b{font:400 12px P2P,monospace;color:var(--gold)}
 #gpage{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
 .gpb{padding:22px 22px 24px}
 .gpb h3{margin-top:0}
@@ -365,7 +393,8 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   <div class="bar1">
     <details class="sw"><summary class="brand">Learn Nepali</summary><div class="swm"><a href="./">Cali coast ride</a><a href="nepal.html">Nepali adventure</a><a href="learn.html" aria-current="page">Learn Nepali</a></div></details>
     <nav class="tabs" aria-label="Sections">
-      <a href="#grind" aria-current="true">Daily grind</a>
+      <a href="#grind">Daily grind</a>
+      <a href="#ninja">Ninja</a>
     </nav>
   </div>
 </header>
@@ -386,6 +415,18 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
   <h3>Riders</h3>
   <div class="card" id="gboard"></div>
 </section>
+<section id="v-ninja" hidden>
+  <h2>Ninja</h2>
+  <div class="nhud"><b id="narea"></b><span class="num" id="nhp"></span><span id="nwpn"></span><button class="btn" id="nmute" type="button">Sound on</button></div>
+  <div class="nstage">
+    <canvas id="ncv"></canvas>
+    <div id="ndlg" hidden><div id="nname"></div><div id="nline"></div><div id="nopts"></div><form id="nform"><input class="fld" id="nin" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn pri">Say</button><button class="btn" type="button" id="nbye">Bye</button></form></div>
+    <div id="nend" hidden><b>Timi eklo chhainau.</b><small>You're not alone.</small><button class="btn pri" id="nagain" type="button">Play again</button></div>
+  </div>
+  <div id="npad"><div class="dp"><button data-d="0,-1" aria-label="Up">▲</button><button data-d="-1,0" aria-label="Left">◀</button><button data-d="1,0" aria-label="Right">▶</button><button data-d="0,1" aria-label="Down">▼</button></div><div class="ab"><button class="btn" id="nswap" type="button">Swap</button><button class="btn" id="ntalk" type="button">Talk</button><button class="btn pri" id="natk" type="button">Attack</button></div></div>
+  <h3>Friends</h3>
+  <div class="card" id="nfriends"></div>
+</section>
 <dialog class="qd" id="gpage"><button class="x qx" data-close aria-label="Close">✕</button><div class="gpb"><h3 id="gpt"></h3><ol id="gpl"></ol><h3>Culture</h3><p id="gpf"></p><div class="row"><button class="btn pri" data-close id="gps">Start</button></div></div></dialog>
 </main>
 
@@ -398,6 +439,7 @@ const SN=[["Ma Nepal jaanchhu.", "I'm going to Nepal."], ["Hami saathi hau.", "W
 const FACTS=["Namaste is said with palms pressed together at the chest, and it works for both hello and goodbye.", "Many Nepalis eat dal bhat twice a day. Trekkers joke \"dal bhat power, 24 hour\" because refills are usually free.", "Nepal's flag is the only national flag that isn't a rectangle. It's two stacked triangles.", "Eight of the world's fourteen peaks over 8,000 meters are in Nepal, Everest included.", "In Nepali, Everest is called Sagarmatha.", "Nepal's official calendar is Bikram Sambat, which runs about 56 to 57 years ahead of the Western calendar.", "Eat and pass things with your right hand. The left hand is seen as unclean for food.", "Walk clockwise around stupas and temples, keeping them on your right.", "Calling strangers didi, dai, bahini or bhai is normal, from shopkeepers to bus conductors.", "Nepal's time zone is UTC+5:45, one of the few in the world with a 45-minute offset.", "Dashain is Nepal's biggest festival. It lasts about fifteen days in autumn, and elders give tika and blessings.", "During Tihar, the festival of lights, one day is Kukur Tihar, when dogs get flower garlands and tika.", "Momos came to Nepal from Tibet and are now the country's favorite snack.", "Saturday is Nepal's weekly day off, and Sunday is a working day.", "The Kathmandu Valley has seven UNESCO World Heritage monument zones, including Swayambhunath, Boudhanath and Pashupatinath.", "More than 120 languages are spoken in Nepal. Nepali is the one most people share.", "Lumbini, in southern Nepal, is the birthplace of the Buddha.", "Food or drink touched by someone's mouth is jutho and isn't shared. People often pour water into their mouths without touching the bottle.", "Feet are seen as impure. Don't point your feet at people or step over someone.", "Chiya is milky, sweet tea boiled with spices, and offering it is a basic courtesy.", "The Kumari is a young girl worshipped as a living goddess in Kathmandu's Durbar Square.", "Sherpa is the name of an ethnic group from the Everest region, not just a job title.", "Gurkha soldiers from Nepal have served in the British Army for over 200 years.", "Prayer flags come in five colors, blue, white, red, green and yellow, and the wind is said to carry their prayers.", "Holi, called Fagu Purnima in Nepal, is celebrated in spring with colored powder and water."];
 const HEROES=['jbiker','abiker','pbiker'];
 const DAILY=20,ROUND=7;
+window.NP_WORDS=W;
 document.addEventListener('click',e=>{const d=document.querySelector('.sw');if(d.open&&(!d.contains(e.target)||e.target.closest('.swm a')))d.open=false});
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -444,14 +486,21 @@ function page(){const fact=FACTS[((S.dn||1)-1)%FACTS.length];$('gpt').textConten
   $('gpf').textContent=fact;$('gps').textContent=S.set.some(i=>(S.st[i]||0)<2)?'Start':'Close';$('gpage').showModal();$('gpage').scrollTop=0}
 $('gpg').onclick=page;
 $('gpage').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===$('gpage'))$('gpage').close()});
-function opening(){if(S.seen!==today()&&S.set.some(i=>(S.st[i]||0)<2)){S.seen=today();save();page()}}
+function opening(){if(location.hash==='#ninja')return;if(S.seen!==today()&&S.set.some(i=>(S.st[i]||0)<2)){S.seen=today();save();page()}}
 function start(){if(!window.tripUser)return;U=window.tripUser;load(U);next();board();
   if(!window.tripStore){opening();return}
   let first=true;
   window.tripStore.collection('learn').onSnapshot(sn=>{R=Object.fromEntries(sn.docs.map(d=>[d.id,d.data()]));
     if(first){first=false;const mine=R[U];if(mine&&score(mine)>score(S)){S={learned:mine.learned||[],day:mine.day||'',set:mine.set||[],st:mine.st||{},dn:mine.dn||0,seen:mine.seen||''};roll();save();round=[];next()}else save();opening()}
     board()},()=>{if(first){first=false;opening()}})}
-if(window.tripUser)start();else addEventListener('tripstore',start,{once:true});
+const VIEWS=['grind','ninja'];let ninja=null;
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'grind';
+  VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  if(v==='ninja'&&window.tripUser){if(!ninja)ninja=import('./ninja/game.js').then(m=>{m.startNinja(window.tripUser);return m});else ninja.then(m=>m.resumeMusic())}
+  else if(ninja)ninja.then(m=>m.pauseMusic())}
+addEventListener('hashchange',route);
+if(window.tripUser){start();route()}else addEventListener('tripstore',()=>{start();route()},{once:true});
 }
 </script>
 <script type="module" src="store.js"></script>
