@@ -9,25 +9,27 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 /* ---------- assets ---------- */
 const IMG = {}, SND = {};
-function img(src) { if (!src) return null; if (!IMG[src]) { const i = new Image(); i.src = C.base + src; IMG[src] = i; } return IMG[src]; }
+const url = p => encodeURI(C.base + p);
+function img(src) { if (!src) return null; if (!IMG[src]) { const i = new Image(); i.src = url(src); IMG[src] = i; } return IMG[src]; }
 function ok(i) { return i && i.complete && i.naturalWidth > 0; }
 let music = null, muted = false;
 function playMusic(src) {
   if (!src || muted) return;
   if (music && music.dataset.src === src) return;
   if (music) music.pause();
-  music = new Audio(C.base + src); music.dataset.src = src; music.loop = true; music.volume = .35; music.play().catch(() => {});
+  music = new Audio(url(src)); music.dataset.src = src; music.loop = true; music.volume = .35; music.play().catch(() => {});
 }
 function sfx(name) {
   const src = C.sfx[name]; if (!src || muted) return;
-  if (!SND[src]) SND[src] = new Audio(C.base + src);
+  if (!SND[src]) SND[src] = new Audio(url(src));
   const a = SND[src].cloneNode(); a.volume = .5; a.play().catch(() => {});
 }
 function preload() {
   Object.values(C.sheets).forEach(img);
   [C.hero, ...Object.values(C.npcs), ...Object.values(C.enemies)].forEach(s => img(s.src));
   Object.values(C.weapons).forEach(w => { img(w.icon); img(w.hand); });
-  if (C.ui.heart) img(C.ui.heart);
+  if (C.ui.heart) { img(C.ui.heart); document.documentElement.style.setProperty('--nheart', `url("${url(C.ui.heart)}")`); }
+  Object.values(C.themes).forEach(t => t.flag && t.flag.forEach(img));
 }
 
 /* ---------- random ---------- */
@@ -58,32 +60,44 @@ function noise(r) {
 }
 function build(ai) {
   const A = AREAS[ai], th = C.themes[A.theme], r = rng(hash(G.seed + ':' + ai)), n = noise(r);
-  const ground = [], prop = [], solid = [];
+  const ground = [], prop = [], solid = [], mask = [], deco = [], path = [];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    const i = y * MW + x, v = n(x, y);
+    const i = y * MW + x;
     ground[i] = r() < .12 ? th.alt[(r() * th.alt.length) | 0] : th.main[(r() * th.main.length) | 0];
-    const edge = x === 0 || y === 0 || x === MW - 1 || y === MH - 1;
-    prop[i] = null; solid[i] = false;
-    if (edge || v > th.density) { prop[i] = th.props[(r() * th.props.length) | 0]; solid[i] = true; }
+    mask[i] = x === 0 || y === 0 || x === MW - 1 || y === MH - 1 || n(x, y) > th.density;
+    prop[i] = null; solid[i] = false; deco[i] = null; path[i] = false;
   }
-  const spawn = {x: 2, y: MH >> 1}, exit = {x: MW - 2, y: 4 + ((r() * (MH - 8)) | 0)};
+  const spawn = {x: 2, y: MH >> 1}, exit = {x: MW - 3, y: 4 + ((r() * (MH - 8)) | 0)};
   const npcAt = {x: 14 + ((r() * 16) | 0), y: 5 + ((r() * (MH - 10)) | 0)};
-  const carve = (x, y) => { if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) return; const i = y * MW + x; prop[i] = null; solid[i] = false; ground[i] = th.path[(r() * th.path.length) | 0]; };
-  const clear = (cx, cy, rad) => { for (let y = cy - rad; y <= cy + rad; y++) for (let x = cx - rad; x <= cx + rad; x++) if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1) { const i = y * MW + x; prop[i] = null; solid[i] = false; } };
-  const walk = (a, b) => { let x = a.x, y = a.y; while (x !== b.x || y !== b.y) { carve(x, y); carve(x, y + 1); if (x !== b.x && (y === b.y || r() < .6)) x += Math.sign(b.x - x); else y += Math.sign(b.y - y); } carve(x, y); };
-  walk(spawn, npcAt); walk(npcAt, exit); clear(spawn.x, spawn.y, 1); clear(npcAt.x, npcAt.y, 2); clear(exit.x, exit.y, 1);
+  const open = (x, y) => { if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) return; mask[y * MW + x] = false; };
+  const carve = (x, y) => { if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) return; const i = y * MW + x; mask[i] = false; path[i] = true; ground[i] = th.path[(r() * th.path.length) | 0]; };
+  const clear = (cx, cy, rad) => { for (let y = cy - rad; y <= cy + rad; y++) for (let x = cx - rad; x <= cx + rad; x++) open(x, y); };
+  const walk = (a, b) => { let x = a.x, y = a.y; while (x !== b.x || y !== b.y) { carve(x, y); carve(x, y + 1); if (x !== b.x && (y === b.y || r() < .6)) x += Math.sign(b.x - x); else y += Math.sign(b.y - y); } carve(x, y); carve(x, y + 1); };
+  walk(spawn, npcAt); walk(npcAt, exit); clear(spawn.x, spawn.y, 2); clear(npcAt.x, npcAt.y, 2); clear(exit.x, exit.y, 1);
+  const big = th.props.filter(p => (p[3] || 1) * (p[4] || 1) > 1), small = th.props.filter(p => (p[3] || 1) * (p[4] || 1) === 1);
+  const fits = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const xx = x + k, yy = y + j; if (xx >= MW || yy >= MH || !mask[yy * MW + xx] || solid[yy * MW + xx]) return false; } return true; };
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const i = y * MW + x; if (!mask[i] || solid[i]) continue;
+    let pick = null;
+    if (r() < .8) for (let t = 0; t < 6 && !pick; t++) { const p = big[(r() * big.length) | 0]; if (p && fits(x, y, p[3], p[4])) pick = p; }
+    if (!pick) pick = small[(r() * small.length) | 0];
+    const w = pick[3] || 1, h = pick[4] || 1;
+    prop[i] = pick;
+    for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) if (x + k < MW && y + j < MH) solid[(y + j) * MW + x + k] = true;
+  }
+  for (let i = 0; i < MW * MH; i++) if (!solid[i] && !path[i] && th.deco && r() < .05) deco[i] = th.deco[(r() * th.deco.length) | 0];
   const enemies = [];
   for (let k = 0; k < A.enemies.count; k++) {
     for (let t = 0; t < 200; t++) {
       const x = 4 + ((r() * (MW - 8)) | 0), y = 2 + ((r() * (MH - 4)) | 0);
       if (!solid[y * MW + x] && Math.abs(x - spawn.x) + Math.abs(y - spawn.y) > 8 && Math.abs(x - npcAt.x) + Math.abs(y - npcAt.y) > 4) {
-        enemies.push({kind: A.enemies.kind[k % A.enemies.kind.length], x: x * T, y: y * T, hp: A.enemies.hp, max: A.enemies.hp, vx: 0, vy: 0, t: 0, hit: 0, dead: false, home: {x: x * T, y: y * T}});
+        enemies.push({kind: A.enemies.kind[k % A.enemies.kind.length], x: x * T, y: y * T, hp: A.enemies.hp, max: A.enemies.hp, vx: 0, vy: 0, t: 0, hit: 0, dead: false, dir: 'down', home: {x: x * T, y: y * T}});
         break;
       }
     }
   }
   const npc = {id: A.npc.id, x: npcAt.x * T, y: npcAt.y * T, dir: 'down'};
-  return {ground, prop, solid, spawn, exit, npc, enemies, theme: th};
+  return {ground, prop, solid, deco, spawn, exit, npc, enemies, theme: th};
 }
 
 /* ---------- player ---------- */
@@ -157,6 +171,7 @@ function enemies(dt) {
       if (d < 90) { const a = Math.atan2(P.y - e.y, P.x - e.x); mx = Math.cos(a) * A.enemies.speed; my = Math.sin(a) * A.enemies.speed; }
       else { if (e.t <= 0) { e.t = 1 + Math.random() * 2; const a = Math.random() * 6.28; e.wx = Math.cos(a) * 20; e.wy = Math.sin(a) * 20; } mx = e.wx || 0; my = e.wy || 0; }
     }
+    if (Math.abs(mx) + Math.abs(my) > 1) e.dir = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
     const nx = e.x + mx * dt, ny = e.y + my * dt;
     if (!blockedE(nx, e.y)) e.x = nx; if (!blockedE(e.x, ny)) e.y = ny;
     if (d < 11 && P.inv <= 0) { G.hp -= 1; P.inv = 1; sfx('hurt'); hud(); if (G.hp <= 0) die(); }
@@ -175,21 +190,26 @@ function sprite(s, col, row, dx, dy, flash) {
 }
 function draw() {
   ctx.clearRect(0, 0, cv.width, cv.height);
+  const now = performance.now();
   const camX = Math.max(0, Math.min(MW * T - cv.width, P.x + 8 - cv.width / 2)), camY = Math.max(0, Math.min(MH * T - cv.height, P.y + 8 - cv.height / 2));
   const x0 = (camX / T) | 0, y0 = (camY / T) | 0;
   ctx.save(); ctx.translate(-Math.round(camX), -Math.round(camY));
-  for (let y = y0; y <= y0 + VH + 1 && y < MH; y++) for (let x = x0; x <= x0 + VW + 1 && x < MW; x++) tile(M.ground[y * MW + x], x * T, y * T);
-  if (gateOpen() && C.themes[AREAS[G.area].theme].gate) tile(C.themes[AREAS[G.area].theme].gate, M.exit.x * T, M.exit.y * T);
+  for (let y = y0; y <= y0 + VH + 1 && y < MH; y++) for (let x = x0; x <= x0 + VW + 1 && x < MW; x++) { const i = y * MW + x; tile(M.ground[i], x * T, y * T); if (M.deco[i]) tile(M.deco[i], x * T, y * T); }
+  const th = C.themes[AREAS[G.area].theme];
+  if (th.flag && G.area < AREAS.length - 1) { const f = img(th.flag[gateOpen() ? 0 : 1]); if (ok(f)) ctx.drawImage(f, (gateOpen() ? ((now / 150) | 0) % 4 : 0) * T, 0, T, T, M.exit.x * T, M.exit.y * T, T, T); }
   const list = [];
-  for (let y = y0 - 1; y <= y0 + VH + 1 && y < MH; y++) for (let x = x0 - 1; x <= x0 + VW + 1 && x < MW; x++) { if (y < 0 || x < 0) continue; const p = M.prop[y * MW + x]; if (p) list.push({y: y * T + T, f: () => tile(p, x * T, y * T + T - (p[4] || 1) * T)}); }
+  for (let y = Math.max(0, y0 - 3); y <= y0 + VH + 1 && y < MH; y++) for (let x = Math.max(0, x0 - 3); x <= x0 + VW + 1 && x < MW; x++) { const p = M.prop[y * MW + x]; if (p) list.push({y: (y + (p[4] || 1)) * T, f: () => tile(p, x * T, y * T)}); }
   const ns = C.npcs[M.npc.id];
   list.push({y: M.npc.y + 16, f: () => sprite(ns, ns.dir[M.npc.dir], 0, M.npc.x, M.npc.y)});
-  for (const e of M.enemies) if (!e.dead) { const es = C.enemies[e.kind]; list.push({y: e.y + 16, f: () => sprite(es, ((performance.now() / 200) | 0) % es.frames, 0, e.x, e.y, e.hit > 0)}); }
+  for (const e of M.enemies) if (!e.dead) { const es = C.enemies[e.kind]; list.push({y: e.y + 16, f: () => sprite(es, es.dir[e.dir], ((now / 180) | 0) % es.frames, e.x, e.y, e.hit > 0)}); }
   const h = C.hero, col = h.dir[P.dir];
   list.push({y: P.y + 16, f: () => {
-    if (P.atk > 0 && h.attackRow != null) sprite(h, col, h.attackRow, P.x, P.y, P.inv > 0 && ((P.inv * 10) | 0) % 2);
-    else sprite(h, col, P.step ? ((P.step | 0) % h.walkFrames) : 0, P.x, P.y, P.inv > 0 && ((P.inv * 10) | 0) % 2);
-    const w = weapon(); if (P.atk > 0 && w.hand) { const wi = img(w.hand); if (ok(wi)) { const o = {down: [4, 12], up: [4, -8], left: [-8, 6], right: [12, 6]}[P.dir]; ctx.drawImage(wi, P.x + o[0], P.y + o[1]); } }
+    const fl = P.inv > 0 && ((P.inv * 10) | 0) % 2;
+    if (P.atk > 0 && h.attackRow != null) sprite(h, col, h.attackRow, P.x, P.y, fl);
+    else sprite(h, col, P.step ? ((P.step | 0) % h.walkFrames) : 0, P.x, P.y, fl);
+    const w = weapon(); if (P.atk > 0 && w.hand) { const wi = img(w.hand); if (ok(wi)) {
+      const o = {down: [8, 18, Math.PI], up: [8, -2, 0], left: [-2, 11, -Math.PI / 2], right: [18, 11, Math.PI / 2]}[P.dir];
+      ctx.save(); ctx.translate(P.x + o[0], P.y + o[1]); ctx.rotate(o[2]); ctx.drawImage(wi, -wi.width / 2, -wi.height / 2); ctx.restore(); } }
   }});
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   ctx.restore();
@@ -207,14 +227,16 @@ function frame(t) {
 /* ---------- HUD ---------- */
 function hearts(n) {
   const full = Math.max(0, Math.min(10, n));
-  if (C.ui.heart && ok(img(C.ui.heart))) return `<span class="nh">${Array.from({length: 10}, (_, i) => `<img src="${C.base + C.ui.heart}" class="${i < full ? '' : 'off'}" alt="">`).join('')}</span>`;
-  return `<span class="nh">${'♥'.repeat(full)}<i>${'♥'.repeat(10 - full)}</i></span>`;
+  return `<span class="nh">${Array.from({length: 10}, (_, i) => `<i class="${i < full ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function life(hp) {
+  return `<span class="nh nl">${Array.from({length: C.maxHp / 2}, (_, i) => `<i class="${hp >= i * 2 + 2 ? 'on' : hp === i * 2 + 1 ? 'half' : ''}"></i>`).join('')}</span>`;
 }
 function hud() {
   const A = AREAS[G.area], w = weapon();
   $('narea').textContent = A.name;
-  $('nhp').textContent = G.hp + ' / ' + C.maxHp;
-  $('nwpn').innerHTML = (w.icon ? `<img src="${C.base + w.icon}" alt="">` : '') + esc(w.label);
+  $('nhp').innerHTML = life(G.hp);
+  $('nwpn').innerHTML = (w.icon ? `<img src="${url(w.icon)}" alt="">` : '') + esc(w.label);
   $('nfriends').innerHTML = Object.keys(G.hearts).map(id => `<div><b>${esc(AREAS.find(a => a.npc.id === id).npc.name)}</b>${hearts(G.hearts[id])}</div>`).join('');
 }
 

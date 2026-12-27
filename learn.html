@@ -332,8 +332,8 @@ body.locked #login{display:grid;place-items:center;min-height:100vh;position:rel
 #ndlg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(28,18,12,.94);border:2px solid var(--gold);padding:12px 14px;display:grid;gap:8px}
 #ndlg[hidden],#nend[hidden]{display:none}
 #nname{font:400 12px P2P,monospace;color:var(--gold);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.nh{color:var(--poppy);letter-spacing:1px;font:16px Plex,monospace}.nh i{font-style:normal;opacity:.25}
-.nh img{width:12px;height:12px;image-rendering:pixelated}.nh img.off{opacity:.25}
+.nh{display:inline-flex;gap:1px}.nh i{width:16px;height:16px;background:var(--nheart) 0 0/80px 16px;image-rendering:pixelated}.nh i.on{background-position:-64px 0}.nh i.half{background-position:-32px 0}
+#nname .nh i{width:12px;height:12px;background-size:60px 12px}#nname .nh i.on{background-position:-48px 0}#nfriends .nh i{width:12px;height:12px;background-size:60px 12px}#nfriends .nh i.on{background-position:-48px 0}
 #nline b{display:block;font-weight:400;color:var(--ink);font-size:22px}
 #nline small{display:block;color:var(--mute);font-size:17px}
 #nopts{display:flex;gap:8px;flex-wrap:wrap}#nopts:empty{display:none}
@@ -497,7 +497,7 @@ const VIEWS=['grind','ninja'];let ninja=null;
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'grind';
   VIEWS.forEach(n=>{$('v-'+n).hidden=n!==v});
   document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
-  if(v==='ninja'&&window.tripUser){if(!ninja)ninja=import('./ninja/game.js').then(m=>{m.startNinja(window.tripUser);return m});else ninja.then(m=>m.resumeMusic())}
+  if(v==='ninja'&&window.tripUser){if(!ninja)ninja=import('./games/ninja/game.js').then(m=>{m.startNinja(window.tripUser);return m});else ninja.then(m=>m.resumeMusic())}
   else if(ninja)ninja.then(m=>m.pauseMusic())}
 addEventListener('hashchange',route);
 if(window.tripUser){start();route()}else addEventListener('tripstore',()=>{start();route()},{once:true});
